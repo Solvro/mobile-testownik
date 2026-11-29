@@ -3,13 +3,11 @@ name: PR Preview APK
 on:
   pull_request:
     branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "lib/**"
       - "android/**"
       - "assets/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - ".github/workflows/pr_preview.yaml"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +21,12 @@ concurrency:
 jobs:
   build-android-preview:
     name: Build Android Preview APK
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.pull_request.user.login != 'dependabot[bot]' &&
+        !github.event.pull_request.draft
+      )
     runs-on: ubuntu-latest
 
     steps:
@@ -106,8 +110,8 @@ jobs:
         id: upload-apk
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.apk-meta.outputs.artifact_name }}
           path: ${{ steps.apk-meta.outputs.apk_filename }}
+          archive: false
           retention-days: 14
           if-no-files-found: error
 
