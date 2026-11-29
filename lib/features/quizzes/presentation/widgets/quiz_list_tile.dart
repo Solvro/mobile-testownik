@@ -1,20 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/surface_card.dart';
-import '../../data/quizzes_mock_data.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/surface_card.dart";
+import "../../data/quizzes_mock_data.dart";
 
 class QuizListTile extends StatelessWidget {
-  const QuizListTile({
-    super.key,
-    required this.quiz,
-    required this.onTap,
-    required this.onMenuTap,
-    this.onLongPress,
-  });
+  const QuizListTile({super.key, required this.quiz, required this.onTap, required this.onMenuTap, this.onLongPress});
 
   final MockQuizRow quiz;
   final VoidCallback onTap;
@@ -25,8 +22,14 @@ class QuizListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SurfaceCard(
       child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress ?? onMenuTap,
+        onTap: () {
+          unawaited(HapticFeedback.lightImpact());
+          onTap();
+        },
+        onLongPress: () {
+          unawaited(HapticFeedback.mediumImpact());
+          (onLongPress ?? onMenuTap)();
+        },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
           child: Row(
@@ -35,10 +38,7 @@ class QuizListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      quiz.title,
-                      style: AppTypography.label,
-                    ),
+                    Text(quiz.title, style: AppTypography.label),
                     SizedBox(height: quiz.progressPercent != null ? 6 : 2),
                     if (quiz.progressPercent != null)
                       Row(
@@ -46,16 +46,12 @@ class QuizListTile extends StatelessWidget {
                           SizedBox(
                             width: 72,
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.full,
-                              ),
+                              borderRadius: BorderRadius.circular(AppRadii.full),
                               child: LinearProgressIndicator(
                                 value: quiz.progressPercent! / 100,
                                 minHeight: 4,
                                 backgroundColor: AppColors.muted,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  AppColors.primary,
-                                ),
+                                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                               ),
                             ),
                           ),
@@ -70,10 +66,7 @@ class QuizListTile extends StatelessWidget {
                         ],
                       )
                     else
-                      Text(
-                        quiz.meta,
-                        style: AppTypography.captionRegular,
-                      ),
+                      Text(quiz.meta, style: AppTypography.captionRegular),
                   ],
                 ),
               ),
@@ -82,17 +75,20 @@ class QuizListTile extends StatelessWidget {
                 width: 40,
                 height: 40,
                 child: IconButton(
-                  onPressed: onMenuTap,
+                  tooltip: "Opcje quizu",
+                  onPressed: () {
+                    unawaited(HapticFeedback.lightImpact());
+                    onMenuTap();
+                  },
                   icon: const Icon(
                     LucideIcons.ellipsisVertical,
                     size: 18,
                     color: AppColors.mutedForeground,
+                    semanticLabel: "Opcje quizu",
                   ),
                   padding: EdgeInsets.zero,
                   style: IconButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadii.md),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                   ),
                 ),
               ),

@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/dashed_border_container.dart';
-import '../../../../core/widgets/surface_card.dart';
-import '../../data/grades_mock_data.dart';
-import 'course_type_badge.dart';
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/dashed_border_container.dart";
+import "../../../../core/widgets/surface_card.dart";
+import "../../data/grades_mock_data.dart";
+import "course_type_badge.dart";
 
 class SemesterGradesCard extends StatelessWidget {
-  const SemesterGradesCard({
-    super.key,
-    required this.semester,
-    required this.averageText,
-  });
+  const SemesterGradesCard({super.key, required this.semester, required this.averageText});
 
   final MockSemesterGrades semester;
   final String averageText;
@@ -35,22 +31,15 @@ class SemesterGradesCard extends StatelessWidget {
                   style: AppTypography.labelSemiBold.copyWith(height: 24 / 16),
                   children: [
                     TextSpan(
-                      text: ' · ${semester.period}',
-                      style: AppTypography.bodySm.copyWith(
-                        color: AppColors.mutedForeground,
-                      ),
+                      text: " · ${semester.period}",
+                      style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              'śr. $averageText',
-              style: AppTypography.labelSm.copyWith(
-                color: AppColors.mutedForeground,
-              ),
-            ),
+            Text("śr. $averageText", style: AppTypography.labelSm.copyWith(color: AppColors.mutedForeground)),
           ],
         ),
         const SizedBox(height: 10),
@@ -58,10 +47,7 @@ class SemesterGradesCard extends StatelessWidget {
           child: Column(
             children: [
               for (int i = 0; i < semester.subjects.length; i++)
-                _SubjectGradeRow(
-                  subject: semester.subjects[i],
-                  showDivider: i < semester.subjects.length - 1,
-                ),
+                _SubjectGradeRow(subject: semester.subjects[i], showDivider: i < semester.subjects.length - 1),
             ],
           ),
         ),
@@ -71,10 +57,7 @@ class SemesterGradesCard extends StatelessWidget {
 }
 
 class _SubjectGradeRow extends StatelessWidget {
-  const _SubjectGradeRow({
-    required this.subject,
-    required this.showDivider,
-  });
+  const _SubjectGradeRow({required this.subject, required this.showDivider});
 
   final MockSubjectGrade subject;
   final bool showDivider;
@@ -86,9 +69,7 @@ class _SubjectGradeRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        border: showDivider
-            ? Border(bottom: BorderSide(color: AppColors.divider))
-            : null,
+        border: showDivider ? Border(bottom: BorderSide(color: AppColors.divider)) : null,
       ),
       child: Row(
         children: [
@@ -96,10 +77,7 @@ class _SubjectGradeRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  subject.name,
-                  style: AppTypography.labelMd,
-                ),
+                Text(subject.name, style: AppTypography.labelMd),
                 const SizedBox(height: 4),
                 Row(
                   children: [
@@ -108,10 +86,7 @@ class _SubjectGradeRow extends StatelessWidget {
                       CourseTypeBadge(letter: subject.types[i]),
                     ],
                     const SizedBox(width: 8),
-                    Text(
-                      '${subject.ects} ECTS',
-                      style: AppTypography.captionRegular,
-                    ),
+                    Text("${subject.ects} ECTS", style: AppTypography.captionRegular),
                   ],
                 ),
               ],
@@ -123,17 +98,11 @@ class _SubjectGradeRow extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 48),
               height: 32,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(AppRadii.md),
-              ),
+              decoration: BoxDecoration(color: AppColors.secondary, borderRadius: BorderRadius.circular(AppRadii.md)),
               alignment: Alignment.center,
               child: Text(
-                grade.toStringAsFixed(1).replaceAll('.', ','),
-                style: AppTypography.label.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.secondaryForeground,
-                ),
+                grade.toStringAsFixed(1).replaceAll(".", ","),
+                style: AppTypography.label.copyWith(fontWeight: FontWeight.w700, color: AppColors.secondaryForeground),
               ),
             )
           else
@@ -146,10 +115,7 @@ class _SubjectGradeRow extends StatelessWidget {
                 height: 32,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
-                child: Text(
-                  'Brak',
-                  style: AppTypography.caption,
-                ),
+                child: Text("Brak", style: AppTypography.caption),
               ),
             ),
         ],

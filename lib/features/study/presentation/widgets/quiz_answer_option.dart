@@ -1,17 +1,13 @@
-import 'package:flutter/material.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 
-enum QuizAnswerVisualState {
-  idle,
-  selected,
-  correctChosen,
-  correctMissed,
-  wrongChosen,
-  faded,
-}
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+
+enum QuizAnswerVisualState { idle, selected, correctChosen, correctMissed, wrongChosen, faded }
 
 class QuizAnswerOption extends StatelessWidget {
   const QuizAnswerOption({
@@ -47,12 +43,7 @@ class QuizAnswerOption extends StatelessWidget {
       case QuizAnswerVisualState.selected:
         backgroundColor = AppColors.accent;
         borderColor = AppColors.primary;
-        boxShadow = [
-          BoxShadow(
-            color: AppColors.ring.withValues(alpha: 0.5),
-            spreadRadius: 3,
-          ),
-        ];
+        boxShadow = [BoxShadow(color: AppColors.ring.withValues(alpha: 0.5), spreadRadius: 3)];
         tag = null;
         tagColor = null;
         opacity = 1;
@@ -60,21 +51,21 @@ class QuizAnswerOption extends StatelessWidget {
         backgroundColor = AppColors.green500.withValues(alpha: 0.15);
         borderColor = AppColors.green500;
         boxShadow = const [];
-        tag = 'Twoja – poprawna';
+        tag = "Twoja – poprawna";
         tagColor = AppColors.greenText;
         opacity = 1;
       case QuizAnswerVisualState.correctMissed:
         backgroundColor = AppColors.yellow500.withValues(alpha: 0.15);
         borderColor = AppColors.yellow500;
         boxShadow = const [];
-        tag = 'Poprawna';
+        tag = "Poprawna";
         tagColor = AppColors.yellowText;
         opacity = 1;
       case QuizAnswerVisualState.wrongChosen:
         backgroundColor = AppColors.red500.withValues(alpha: 0.15);
         borderColor = AppColors.red500;
         boxShadow = const [];
-        tag = 'Twoja';
+        tag = "Twoja";
         tagColor = AppColors.redText;
         opacity = 1;
       case QuizAnswerVisualState.faded:
@@ -89,7 +80,10 @@ class QuizAnswerOption extends StatelessWidget {
     return Opacity(
       opacity: opacity,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          unawaited(HapticFeedback.selectionClick());
+          onTap();
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           constraints: const BoxConstraints(minHeight: 52),
@@ -121,20 +115,12 @@ class QuizAnswerOption extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: AppTypography.bodyMd,
-                ),
-              ),
+              Expanded(child: Text(text, style: AppTypography.bodyMd)),
               if (tag != null) ...[
                 const SizedBox(width: 8),
                 Text(
                   tag,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: tagColor,
-                  ),
+                  style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: tagColor),
                 ),
               ],
             ],

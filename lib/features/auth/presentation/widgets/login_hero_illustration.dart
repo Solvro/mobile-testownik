@@ -1,13 +1,13 @@
-import 'dart:math' as math;
+import "dart:math" as math;
 
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "package:flutter/material.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../data/auth_mock_data.dart';
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../data/auth_mock_data.dart";
 
 class LoginHeroIllustration extends StatelessWidget {
   const LoginHeroIllustration({super.key});
@@ -61,9 +61,7 @@ class LoginHeroIllustration extends StatelessWidget {
                   Text(
                     // MOCK DATA
                     AuthMockData.previewQuestionText,
-                    style: AppTypography.bodyMd.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 12),
                   // MOCK DATA
@@ -92,18 +90,11 @@ class LoginHeroIllustration extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    LucideIcons.sparkles,
-                    size: 14,
-                    color: AppColors.primary,
-                  ),
+                  const Icon(LucideIcons.sparkles, size: 14, color: AppColors.primary, semanticLabel: "Zapytaj AI"),
                   const SizedBox(width: 6),
                   Text(
-                    'Zapytaj AI',
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.foreground,
-                    ),
+                    "Zapytaj AI",
+                    style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.foreground),
                   ),
                 ],
               ),
@@ -116,10 +107,7 @@ class LoginHeroIllustration extends StatelessWidget {
 }
 
 class _PreviewAnswerTile extends StatelessWidget {
-  const _PreviewAnswerTile({
-    required this.text,
-    required this.isCorrect,
-  });
+  const _PreviewAnswerTile({required this.text, required this.isCorrect});
 
   final String text;
   final bool isCorrect;
@@ -130,28 +118,20 @@ class _PreviewAnswerTile extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isCorrect
-            ? AppColors.green500.withValues(alpha: 0.15)
-            : AppColors.input,
+        color: isCorrect ? AppColors.green500.withValues(alpha: 0.15) : AppColors.input,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(
-          color: isCorrect ? AppColors.green500 : AppColors.input,
-        ),
+        border: Border.all(color: isCorrect ? AppColors.green500 : AppColors.input),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(
-              text,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySm.copyWith(fontSize: 13),
-            ),
+            child: Text(text, overflow: TextOverflow.ellipsis, style: AppTypography.bodySm.copyWith(fontSize: 13)),
           ),
           if (isCorrect) ...[
             const SizedBox(width: 8),
             Text(
-              'Poprawna!',
+              "Poprawna!",
               style: AppTypography.caption.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

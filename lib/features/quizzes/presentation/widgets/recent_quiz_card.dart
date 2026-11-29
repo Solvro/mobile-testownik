@@ -1,19 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/surface_card.dart';
-import '../../data/quizzes_mock_data.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/surface_card.dart";
+import "../../data/quizzes_mock_data.dart";
 
 class RecentQuizCard extends StatelessWidget {
-  const RecentQuizCard({
-    super.key,
-    required this.quiz,
-    required this.onTap,
-    this.onLongPress,
-  });
+  const RecentQuizCard({super.key, required this.quiz, required this.onTap, this.onLongPress});
 
   final MockRecentQuiz quiz;
   final VoidCallback onTap;
@@ -21,16 +19,20 @@ class RecentQuizCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color buttonBg = quiz.isPrimaryFeatured
-        ? AppColors.primary
-        : AppColors.secondary;
-    final Color buttonFg = quiz.isPrimaryFeatured
-        ? AppColors.primaryForeground
-        : AppColors.secondaryForeground;
+    final Color buttonBg = quiz.isPrimaryFeatured ? AppColors.primary : AppColors.secondary;
+    final Color buttonFg = quiz.isPrimaryFeatured ? AppColors.primaryForeground : AppColors.secondaryForeground;
 
     return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
+      onTap: () {
+        unawaited(HapticFeedback.lightImpact());
+        onTap();
+      },
+      onLongPress: onLongPress == null
+          ? null
+          : () {
+              unawaited(HapticFeedback.mediumImpact());
+              onLongPress!();
+            },
       child: SizedBox(
         width: 236,
         child: SurfaceCard(
@@ -47,15 +49,10 @@ class RecentQuizCard extends StatelessWidget {
                     quiz.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.labelSemiBold.copyWith(
-                      color: AppColors.cardForeground,
-                    ),
+                    style: AppTypography.labelSemiBold.copyWith(color: AppColors.cardForeground),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    quiz.subtitle,
-                    style: AppTypography.captionRegular,
-                  ),
+                  Text(quiz.subtitle, style: AppTypography.captionRegular),
                 ],
               ),
               const SizedBox(height: 12),
@@ -64,17 +61,10 @@ class RecentQuizCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      Text("Opanowane", style: AppTypography.caption.copyWith(color: AppColors.foreground)),
                       Text(
-                        'Opanowane',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.foreground,
-                        ),
-                      ),
-                      Text(
-                        '${quiz.masteredPercent}%',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.foreground,
-                        ),
+                        "${quiz.masteredPercent}%",
+                        style: AppTypography.caption.copyWith(color: AppColors.foreground),
                       ),
                     ],
                   ),
@@ -85,9 +75,7 @@ class RecentQuizCard extends StatelessWidget {
                       value: quiz.masteredPercent / 100,
                       minHeight: 6,
                       backgroundColor: AppColors.muted,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
-                      ),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                     ),
                   ),
                 ],
@@ -96,23 +84,13 @@ class RecentQuizCard extends StatelessWidget {
               Container(
                 height: 32,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: buttonBg,
-                  borderRadius: BorderRadius.circular(AppRadii.md),
-                ),
+                decoration: BoxDecoration(color: buttonBg, borderRadius: BorderRadius.circular(AppRadii.md)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      LucideIcons.play,
-                      size: 14,
-                      color: buttonFg,
-                    ),
+                    Icon(LucideIcons.play, size: 14, color: buttonFg, semanticLabel: "Kontynuuj"),
                     const SizedBox(width: 6),
-                    Text(
-                      'Kontynuuj',
-                      style: AppTypography.labelSm.copyWith(color: buttonFg),
-                    ),
+                    Text("Kontynuuj", style: AppTypography.labelSm.copyWith(color: buttonFg)),
                   ],
                 ),
               ),

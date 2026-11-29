@@ -1,28 +1,27 @@
-import 'dart:ui';
+import "dart:async";
+import "dart:ui";
 
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../data/study_mock_data.dart';
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../data/study_mock_data.dart";
 
 Future<void> showQuizAiChatSheet(BuildContext context) {
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Zamknij czat',
-    barrierColor: Colors.black.withValues(alpha: 0.18),
+    barrierLabel: "Zamknij czat",
+    barrierColor: AppColors.foreground.withValues(alpha: 0.18),
     transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (dialogContext, _, _) {
       return BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-        child: const Align(
-          alignment: Alignment.bottomCenter,
-          child: QuizAiChatSheet(),
-        ),
+        child: const Align(alignment: Alignment.bottomCenter, child: QuizAiChatSheet()),
       );
     },
     transitionBuilder: (_, animation, _, child) {
@@ -55,9 +54,7 @@ class QuizAiChatSheet extends StatelessWidget {
           height: (screenHeight - 118).clamp(420, screenHeight * 0.86),
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadii.xxxl),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.xxxl)),
             border: Border.all(color: AppColors.cardRing),
           ),
           child: Column(
@@ -66,17 +63,12 @@ class QuizAiChatSheet extends StatelessWidget {
               Container(
                 width: 40,
                 height: 5,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(AppRadii.full),
-                ),
+                decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(AppRadii.full)),
               ),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
                 decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: AppColors.divider),
-                  ),
+                  border: Border(bottom: BorderSide(color: AppColors.divider)),
                 ),
                 child: Row(
                   children: [
@@ -88,10 +80,7 @@ class QuizAiChatSheet extends StatelessWidget {
                         gradient: const RadialGradient(
                           center: Alignment.topLeft,
                           radius: 1.5,
-                          colors: [
-                            AppColors.ctaGradientFrom,
-                            AppColors.ctaGradientTo,
-                          ],
+                          colors: [AppColors.ctaGradientFrom, AppColors.ctaGradientTo],
                         ),
                       ),
                       alignment: Alignment.center,
@@ -99,6 +88,7 @@ class QuizAiChatSheet extends StatelessWidget {
                         LucideIcons.sparkles,
                         size: 18,
                         color: AppColors.primaryForeground,
+                        semanticLabel: "Asystent AI",
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -106,10 +96,7 @@ class QuizAiChatSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Asystent AI',
-                            style: AppTypography.titleSm,
-                          ),
+                          Text("Asystent AI", style: AppTypography.titleSm),
                           Text(
                             // MOCK DATA
                             StudyMockData.aiSubtitle,
@@ -119,17 +106,20 @@ class QuizAiChatSheet extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
+                      tooltip: "Zamknij czat",
+                      onPressed: () {
+                        unawaited(HapticFeedback.lightImpact());
+                        Navigator.of(context).pop();
+                      },
                       icon: const Icon(
                         LucideIcons.x,
                         size: 20,
                         color: AppColors.mutedForeground,
+                        semanticLabel: "Zamknij czat",
                       ),
                       style: IconButton.styleFrom(
                         fixedSize: const Size(40, 40),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadii.md),
-                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                       ),
                     ),
                   ],
@@ -137,16 +127,10 @@ class QuizAiChatSheet extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
                         color: AppColors.accent,
                         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -157,9 +141,7 @@ class QuizAiChatSheet extends StatelessWidget {
                           Text(
                             // MOCK DATA
                             StudyMockData.aiContextLabel,
-                            style: AppTypography.caption.copyWith(
-                              color: AppColors.accentForeground,
-                            ),
+                            style: AppTypography.caption.copyWith(color: AppColors.accentForeground),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -174,14 +156,9 @@ class QuizAiChatSheet extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.78,
-                        ),
+                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: const BoxDecoration(
                             color: AppColors.ctaGradientTo,
                             borderRadius: BorderRadius.only(
@@ -194,9 +171,7 @@ class QuizAiChatSheet extends StatelessWidget {
                           child: Text(
                             // MOCK DATA
                             StudyMockData.aiUserMessage,
-                            style: AppTypography.bodyMd.copyWith(
-                              color: AppColors.background,
-                            ),
+                            style: AppTypography.bodyMd.copyWith(color: AppColors.background),
                           ),
                         ),
                       ),
@@ -205,14 +180,9 @@ class QuizAiChatSheet extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.88,
-                        ),
+                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.88),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
                             color: AppColors.card,
                             borderRadius: const BorderRadius.only(
@@ -227,17 +197,11 @@ class QuizAiChatSheet extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // MOCK DATA
-                              for (
-                                int i = 0;
-                                i < StudyMockData.aiReplyParagraphs.length;
-                                i++
-                              ) ...[
+                              for (int i = 0; i < StudyMockData.aiReplyParagraphs.length; i++) ...[
                                 if (i > 0) const SizedBox(height: 8),
                                 Text(
                                   StudyMockData.aiReplyParagraphs[i],
-                                  style: AppTypography.bodyMd.copyWith(
-                                    height: 22 / 15,
-                                  ),
+                                  style: AppTypography.bodyMd.copyWith(height: 22 / 15),
                                 ),
                               ],
                             ],
@@ -260,17 +224,12 @@ class QuizAiChatSheet extends StatelessWidget {
                               borderRadius: BorderRadius.circular(AppRadii.full),
                               border: Border.all(color: AppColors.border),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  chip,
-                                  style: AppTypography.caption.copyWith(
-                                    fontSize: 13,
-                                    color: AppColors.accentForeground,
-                                  ),
-                                ),
-                              ],
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                chip,
+                                style: AppTypography.caption.copyWith(fontSize: 13, color: AppColors.accentForeground),
+                              ),
                             ),
                           ),
                       ],
@@ -279,16 +238,9 @@ class QuizAiChatSheet extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  10,
-                  16,
-                  safeBottom > 0 ? safeBottom + 8 : 16,
-                ),
+                padding: EdgeInsets.fromLTRB(16, 10, 16, safeBottom > 0 ? safeBottom + 8 : 16),
                 decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: AppColors.divider),
-                  ),
+                  border: Border(top: BorderSide(color: AppColors.divider)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -301,31 +253,22 @@ class QuizAiChatSheet extends StatelessWidget {
                             constraints: const BoxConstraints(minHeight: 44),
                             decoration: BoxDecoration(
                               color: AppColors.background,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.xxxl,
-                              ),
+                              borderRadius: BorderRadius.circular(AppRadii.xxxl),
                               border: Border.all(color: AppColors.border),
                               boxShadow: AppShadows.xs,
                             ),
                             child: TextField(
                               maxLines: 3,
                               minLines: 1,
-                              style: AppTypography.body.copyWith(
-                                height: 22 / 16,
-                              ),
+                              style: AppTypography.body.copyWith(height: 22 / 16),
                               decoration: InputDecoration(
-                                hintText: 'Zapytaj o to pytanie…',
+                                hintText: "Zapytaj o to pytanie…",
                                 hintStyle: AppTypography.body.copyWith(
-                                  color: AppColors.mutedForeground.withValues(
-                                    alpha: 0.7,
-                                  ),
+                                  color: AppColors.mutedForeground.withValues(alpha: 0.7),
                                 ),
                                 border: InputBorder.none,
                                 isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 11,
-                                ),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                               ),
                             ),
                           ),
@@ -334,22 +277,20 @@ class QuizAiChatSheet extends StatelessWidget {
                         Container(
                           width: 44,
                           height: 44,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
+                          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: const Icon(
                             LucideIcons.send,
                             size: 18,
                             color: AppColors.primaryForeground,
+                            semanticLabel: "Wyślij",
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'AI może się mylić – sprawdzaj w materiałach z zajęć.',
+                      "AI może się mylić – sprawdzaj w materiałach z zajęć.",
                       textAlign: TextAlign.center,
                       style: AppTypography.captionRegular,
                     ),

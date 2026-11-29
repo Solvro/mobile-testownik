@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "package:flutter/material.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/surface_card.dart';
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/surface_card.dart";
 
 class ProfileCard extends StatelessWidget {
   const ProfileCard({
@@ -40,19 +40,13 @@ class ProfileCard extends StatelessWidget {
                     gradient: RadialGradient(
                       center: Alignment.topLeft,
                       radius: 1.4,
-                      colors: [
-                        AppColors.ctaGradientFrom,
-                        AppColors.ctaGradientTo,
-                      ],
+                      colors: [AppColors.ctaGradientFrom, AppColors.ctaGradientTo],
                     ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     initials,
-                    style: AppTypography.heading.copyWith(
-                      fontSize: 26,
-                      color: AppColors.primaryForeground,
-                    ),
+                    style: AppTypography.heading.copyWith(fontSize: 26, color: AppColors.primaryForeground),
                   ),
                 ),
                 Positioned(
@@ -64,16 +58,14 @@ class ProfileCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.secondary,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.card,
-                        width: 2,
-                      ),
+                      border: Border.all(color: AppColors.card, width: 2),
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       LucideIcons.camera,
                       size: 14,
                       color: AppColors.secondaryForeground,
+                      semanticLabel: "Zmień zdjęcie profilowe",
                     ),
                   ),
                 ),
@@ -87,12 +79,7 @@ class ProfileCard extends StatelessWidget {
               children: [
                 Text(fullName, style: AppTypography.headingSm),
                 const SizedBox(height: 4),
-                Text(
-                  email,
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
+                Text(email, style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground)),
                 const SizedBox(height: 6),
                 Container(
                   height: 22,
@@ -102,16 +89,9 @@ class ProfileCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                     border: Border.all(color: AppColors.emerald500),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        roleBadge,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.emeraldText,
-                        ),
-                      ),
-                    ],
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(roleBadge, style: AppTypography.caption.copyWith(color: AppColors.emeraldText)),
                   ),
                 ),
               ],

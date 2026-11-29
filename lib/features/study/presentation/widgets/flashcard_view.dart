@@ -1,19 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
 
 class FlashcardView extends StatelessWidget {
-  const FlashcardView({
-    super.key,
-    required this.flipped,
-    required this.text,
-    required this.note,
-    required this.onTap,
-  });
+  const FlashcardView({super.key, required this.flipped, required this.text, required this.note, required this.onTap});
 
   final bool flipped;
   final String text;
@@ -34,15 +31,16 @@ class FlashcardView extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.accent,
               borderRadius: BorderRadius.circular(AppRadii.xxl),
-              border: Border.all(
-                color: AppColors.foreground.withValues(alpha: 0.06),
-              ),
+              border: Border.all(color: AppColors.foreground.withValues(alpha: 0.06)),
             ),
           ),
         ),
         Positioned.fill(
           child: GestureDetector(
-            onTap: onTap,
+            onTap: () {
+              unawaited(HapticFeedback.lightImpact());
+              onTap();
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.all(20),
@@ -52,10 +50,7 @@ class FlashcardView extends StatelessWidget {
                     ? const RadialGradient(
                         center: Alignment.topLeft,
                         radius: 1.4,
-                        colors: [
-                          AppColors.cardGradientFrom,
-                          AppColors.cardGradientTo,
-                        ],
+                        colors: [AppColors.cardGradientFrom, AppColors.cardGradientTo],
                       )
                     : null,
                 borderRadius: BorderRadius.circular(AppRadii.xxl),
@@ -71,23 +66,17 @@ class FlashcardView extends StatelessWidget {
                       height: 22,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
-                        color: flipped
-                            ? AppColors.primary.withValues(alpha: 0.14)
-                            : AppColors.muted,
+                        color: flipped ? AppColors.primary.withValues(alpha: 0.14) : AppColors.muted,
                         borderRadius: BorderRadius.circular(AppRadii.pill),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            flipped ? 'Odpowiedź' : 'Pytanie',
-                            style: AppTypography.caption.copyWith(
-                              color: flipped
-                                  ? AppColors.flashcardBackTagText
-                                  : AppColors.accentForeground,
-                            ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          flipped ? "Odpowiedź" : "Pytanie",
+                          style: AppTypography.caption.copyWith(
+                            color: flipped ? AppColors.flashcardBackTagText : AppColors.accentForeground,
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -100,9 +89,7 @@ class FlashcardView extends StatelessWidget {
                         Text(
                           text,
                           style: AppTypography.heading.copyWith(
-                            fontWeight: flipped
-                                ? FontWeight.w700
-                                : FontWeight.w600,
+                            fontWeight: flipped ? FontWeight.w700 : FontWeight.w600,
                             letterSpacing: -0.48,
                           ),
                         ),
@@ -110,10 +97,7 @@ class FlashcardView extends StatelessWidget {
                           const SizedBox(height: 12),
                           Text(
                             note,
-                            style: AppTypography.bodyMd.copyWith(
-                              height: 22 / 15,
-                              color: AppColors.mutedForeground,
-                            ),
+                            style: AppTypography.bodyMd.copyWith(height: 22 / 15, color: AppColors.mutedForeground),
                           ),
                         ],
                       ],
@@ -127,12 +111,10 @@ class FlashcardView extends StatelessWidget {
                         LucideIcons.rotateCcw,
                         size: 14,
                         color: AppColors.mutedForeground,
+                        semanticLabel: "Odwróć kartę",
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Dotknij, aby odwrócić',
-                        style: AppTypography.caption,
-                      ),
+                      Text("Dotknij, aby odwrócić", style: AppTypography.caption),
                     ],
                   ),
                 ],

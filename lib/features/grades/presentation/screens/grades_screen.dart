@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/gradient_scaffold_background.dart';
-import '../../data/grades_mock_data.dart';
-import '../widgets/grades_summary_card.dart';
-import '../widgets/semester_grades_card.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../../data/grades_mock_data.dart";
+import "../widgets/grades_summary_card.dart";
+import "../widgets/semester_grades_card.dart";
 
 class GradesScreen extends StatefulWidget {
   const GradesScreen({super.key});
@@ -36,15 +39,15 @@ class _GradesScreenState extends State<GradesScreen> {
 
   String _formatAverage(List<MockSubjectGrade> subjects) {
     double weightedSum = 0;
-    int ectsSum = 0;
+    var ectsSum = 0;
     for (final s in subjects) {
       if (s.grade != null) {
         weightedSum += s.grade! * s.ects;
         ectsSum += s.ects;
       }
     }
-    if (ectsSum == 0) return '—';
-    return (weightedSum / ectsSum).toStringAsFixed(2).replaceAll('.', ',');
+    if (ectsSum == 0) return "—";
+    return (weightedSum / ectsSum).toStringAsFixed(2).replaceAll(".", ",");
   }
 
   @override
@@ -54,12 +57,10 @@ class _GradesScreenState extends State<GradesScreen> {
         .where((s) => _selectedIds.contains(s.id))
         .toList();
 
-    final List<MockSubjectGrade> allSubjects = [
-      for (final sem in selectedSemesters) ...sem.subjects,
-    ];
+    final List<MockSubjectGrade> allSubjects = [for (final sem in selectedSemesters) ...sem.subjects];
 
-    int ectsTotal = 0;
-    int gradedCount = 0;
+    var ectsTotal = 0;
+    var gradedCount = 0;
     for (final s in allSubjects) {
       if (s.grade != null) {
         ectsTotal += s.ects;
@@ -87,7 +88,7 @@ class _GradesScreenState extends State<GradesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Oceny', style: AppTypography.headingLg),
+                        Text("Oceny", style: AppTypography.headingLg),
                         const SizedBox(height: 2),
                         Text(
                           // MOCK DATA
@@ -111,6 +112,7 @@ class _GradesScreenState extends State<GradesScreen> {
                       LucideIcons.rotateCcw,
                       size: 18,
                       color: AppColors.foreground,
+                      semanticLabel: "Odśwież oceny",
                     ),
                   ),
                 ],
@@ -125,7 +127,7 @@ class _GradesScreenState extends State<GradesScreen> {
                     _SemesterFilterChip(
                       label: sem.title,
                       selected: _selectedIds.contains(sem.id),
-                      onTap: () => _toggleSemester(sem.id),
+                      onToggle: () => _toggleSemester(sem.id),
                     ),
                 ],
               ),
@@ -133,15 +135,12 @@ class _GradesScreenState extends State<GradesScreen> {
               GradesSummaryCard(
                 averageText: _formatAverage(allSubjects),
                 semestersCaption: semestersCaption,
-                ectsText: '$ectsTotal',
-                gradedText: '$gradedCount z ${allSubjects.length}',
+                ectsText: "$ectsTotal",
+                gradedText: "$gradedCount z ${allSubjects.length}",
               ),
               for (final sem in selectedSemesters) ...[
                 const SizedBox(height: 20),
-                SemesterGradesCard(
-                  semester: sem,
-                  averageText: _formatAverage(sem.subjects),
-                ),
+                SemesterGradesCard(semester: sem, averageText: _formatAverage(sem.subjects)),
               ],
             ],
           ),
@@ -152,48 +151,39 @@ class _GradesScreenState extends State<GradesScreen> {
 }
 
 class _SemesterFilterChip extends StatelessWidget {
-  const _SemesterFilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const _SemesterFilterChip({required this.label, required this.selected, required this.onToggle});
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        unawaited(HapticFeedback.selectionClick());
+        onToggle();
+      },
       child: Container(
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(AppRadii.full),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
-          ),
+          border: Border.all(color: selected ? AppColors.primary : AppColors.border),
           boxShadow: selected ? const [] : AppShadows.xs,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              const Icon(
-                LucideIcons.check,
-                size: 14,
-                color: AppColors.primaryForeground,
-              ),
+              const Icon(LucideIcons.check, size: 14, color: AppColors.primaryForeground, semanticLabel: "Wybrany"),
               const SizedBox(width: 6),
             ],
             Text(
               label,
               style: AppTypography.labelSm.copyWith(
-                color: selected
-                    ? AppColors.primaryForeground
-                    : AppColors.foreground,
+                color: selected ? AppColors.primaryForeground : AppColors.foreground,
               ),
             ),
           ],

@@ -1,34 +1,29 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/gradient_scaffold_background.dart';
-import '../../../../core/widgets/surface_card.dart';
-import '../../../study/presentation/screens/quiz_question_screen.dart';
-import '../../data/quizzes_mock_data.dart';
-import '../widgets/archive_banner_tile.dart';
-import '../widgets/folder_list_tile.dart';
-import '../widgets/quiz_list_tile.dart';
-import '../widgets/quiz_mode_sheet.dart';
-import '../widgets/recent_quiz_card.dart';
+import "package:flutter/material.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../../../../core/widgets/surface_card.dart";
+import "../../../study/presentation/screens/quiz_question_screen.dart";
+import "../../data/quizzes_mock_data.dart";
+import "../widgets/archive_banner_tile.dart";
+import "../widgets/folder_list_tile.dart";
+import "../widgets/quiz_list_tile.dart";
+import "../widgets/quiz_mode_sheet.dart";
+import "../widgets/recent_quiz_card.dart";
 
 class QuizzesScreen extends StatelessWidget {
-  const QuizzesScreen({
-    super.key,
-    required this.onOpenFolder,
-  });
+  const QuizzesScreen({super.key, required this.onOpenFolder});
 
   final ValueChanged<MockFolderItem> onOpenFolder;
 
   void _openQuiz(BuildContext context, String title) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QuizQuestionScreen(title: title),
-      ),
-    );
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: title))));
   }
 
   @override
@@ -46,7 +41,7 @@ class QuizzesScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Quizy', style: AppTypography.headingLg),
+                    Text("Quizy", style: AppTypography.headingLg),
                     Row(
                       children: [
                         Container(
@@ -62,6 +57,7 @@ class QuizzesScreen extends StatelessWidget {
                             LucideIcons.search,
                             size: 18,
                             color: AppColors.foreground,
+                            semanticLabel: "Szukaj quizów",
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -76,6 +72,7 @@ class QuizzesScreen extends StatelessWidget {
                             LucideIcons.plus,
                             size: 18,
                             color: AppColors.primaryForeground,
+                            semanticLabel: "Dodaj quiz",
                           ),
                         ),
                       ],
@@ -86,10 +83,7 @@ class QuizzesScreen extends StatelessWidget {
               const SizedBox(height: 28),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'Ostatnio uczone',
-                  style: AppTypography.sectionTitle,
-                ),
+                child: Text("Ostatnio uczone", style: AppTypography.sectionTitle),
               ),
               const SizedBox(height: 12),
               SingleChildScrollView(
@@ -100,23 +94,16 @@ class QuizzesScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // MOCK DATA
-                      for (
-                        int i = 0;
-                        i < QuizzesMockData.recentQuizzes.length;
-                        i++
-                      ) ...[
+                      for (int i = 0; i < QuizzesMockData.recentQuizzes.length; i++) ...[
                         if (i > 0) const SizedBox(width: 12),
                         RecentQuizCard(
                           quiz: QuizzesMockData.recentQuizzes[i],
-                          onTap: () => _openQuiz(
-                            context,
-                            QuizzesMockData.recentQuizzes[i].title,
-                          ),
+                          onTap: () => _openQuiz(context, QuizzesMockData.recentQuizzes[i].title),
                           onLongPress: () => showQuizModeSheet(
                             context,
                             quizTitle: QuizzesMockData.recentQuizzes[i].title,
                             quizMeta:
-                                '${QuizzesMockData.recentQuizzes[i].subtitle} · ${QuizzesMockData.recentQuizzes[i].masteredPercent}% opanowane',
+                                "${QuizzesMockData.recentQuizzes[i].subtitle} · ${QuizzesMockData.recentQuizzes[i].masteredPercent}% opanowane",
                           ),
                         ),
                       ],
@@ -130,23 +117,17 @@ class QuizzesScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Foldery', style: AppTypography.sectionTitle),
+                    Text("Foldery", style: AppTypography.sectionTitle),
                     const SizedBox(height: 12),
                     SurfaceCard(
                       child: Column(
                         children: [
                           // MOCK DATA
-                          for (
-                            int i = 0;
-                            i < QuizzesMockData.folders.length;
-                            i++
-                          )
+                          for (int i = 0; i < QuizzesMockData.folders.length; i++)
                             FolderListTile(
                               folder: QuizzesMockData.folders[i],
-                              showDivider:
-                                  i < QuizzesMockData.folders.length - 1,
-                              onTap: () =>
-                                  onOpenFolder(QuizzesMockData.folders[i]),
+                              showDivider: i < QuizzesMockData.folders.length - 1,
+                              onTap: () => onOpenFolder(QuizzesMockData.folders[i]),
                             ),
                         ],
                       ),
@@ -154,12 +135,8 @@ class QuizzesScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          'Pozostałe quizy',
-                          style: AppTypography.sectionTitle,
-                        ),
+                        Text("Pozostałe quizy", style: AppTypography.sectionTitle),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Row(
@@ -169,11 +146,12 @@ class QuizzesScreen extends StatelessWidget {
                                 LucideIcons.layers,
                                 size: 12,
                                 color: AppColors.mutedForeground,
+                                semanticLabel: "Fiszki",
                               ),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  'Przytrzymaj, by uczyć się fiszkami',
+                                  "Przytrzymaj, by uczyć się fiszkami",
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.captionRegular,
                                 ),
@@ -185,11 +163,7 @@ class QuizzesScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     // MOCK DATA
-                    for (
-                      int i = 0;
-                      i < QuizzesMockData.otherQuizzes.length;
-                      i++
-                    ) ...[
+                    for (int i = 0; i < QuizzesMockData.otherQuizzes.length; i++) ...[
                       if (i > 0) const SizedBox(height: 8),
                       QuizListTile(
                         quiz: QuizzesMockData.otherQuizzes[i],
