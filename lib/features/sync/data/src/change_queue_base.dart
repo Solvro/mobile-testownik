@@ -1,7 +1,7 @@
-import 'dart:async';
-import 'dart:convert';
+import "dart:async";
+import "dart:convert";
 
-import '../change_queue.dart';
+import "../change_queue.dart";
 
 abstract interface class QueueStorage {
   Future<String?> read(String key);
@@ -22,53 +22,48 @@ final class _QueueState {
   final Map<String, String> errors;
 
   _QueueState copy() {
-    return _QueueState(
-      entries: List<PendingAnswer>.of(entries),
-      errors: Map<String, String>.of(errors),
-    );
+    return _QueueState(entries: List<PendingAnswer>.of(entries), errors: Map<String, String>.of(errors));
   }
 
   Map<String, Object?> toJson() {
     return <String, Object?>{
-      'schemaVersion': 1,
-      'entries': entries.map((entry) => entry.toJson()).toList(),
-      'errors': Map<String, String>.of(errors),
+      "schemaVersion": 1,
+      "entries": entries.map((entry) => entry.toJson()).toList(),
+      "errors": Map<String, String>.of(errors),
     };
   }
 
-  static _QueueState fromJson(Object? value) {
+  factory _QueueState.fromJson(Object? value) {
     if (value is! Map<Object?, Object?>) {
-      throw const FormatException('Change queue state must be a JSON object.');
+      throw const FormatException("Change queue state must be a JSON object.");
     }
-    if (value['schemaVersion'] != 1) {
-      throw const FormatException('Unsupported change queue schema version.');
+    if (value["schemaVersion"] != 1) {
+      throw const FormatException("Unsupported change queue schema version.");
     }
 
-    final rawEntries = value['entries'];
+    final rawEntries = value["entries"];
     if (rawEntries is! List<Object?>) {
-      throw const FormatException('Change queue entries must be a list.');
+      throw const FormatException("Change queue entries must be a list.");
     }
 
-    final rawErrors = value['errors'];
+    final rawErrors = value["errors"];
     if (rawErrors is! Map<Object?, Object?>) {
-      throw const FormatException('Change queue errors must be an object.');
+      throw const FormatException("Change queue errors must be an object.");
     }
 
     final errors = <String, String>{};
     for (final MapEntry<Object?, Object?> entry in rawErrors.entries) {
-      if (entry.key is! String || (entry.key as String).isEmpty) {
-        throw const FormatException('Change queue error quiz id is invalid.');
+      if (entry.key is! String || (entry.key! as String).isEmpty) {
+        throw const FormatException("Change queue error quiz id is invalid.");
       }
-      if (entry.value is! String || (entry.value as String).isEmpty) {
-        throw const FormatException('Change queue error text is invalid.');
+      if (entry.value is! String || (entry.value! as String).isEmpty) {
+        throw const FormatException("Change queue error text is invalid.");
       }
-      errors[entry.key as String] = entry.value as String;
+      errors[entry.key! as String] = entry.value! as String;
     }
 
     final state = _QueueState(
-      entries: [
-        for (final rawEntry in rawEntries) PendingAnswer.fromJson(rawEntry),
-      ],
+      entries: [for (final rawEntry in rawEntries) PendingAnswer.fromJson(rawEntry)],
       errors: errors,
     );
     validateState(state);
@@ -79,24 +74,20 @@ final class _QueueState {
     final requestIds = <String>{};
     for (final entry in state.entries) {
       if (!requestIds.add(entry.requestId)) {
-        throw const FormatException('Duplicate request_id in change queue.');
+        throw const FormatException("Duplicate request_id in change queue.");
       }
       final quizError = state.errors[entry.quizId];
       switch (entry.status) {
         case PendingAnswerStatus.pending:
           if (quizError != null) {
-            throw const FormatException(
-              'Pending entry belongs to a blocked quiz.',
-            );
+            throw const FormatException("Pending entry belongs to a blocked quiz.");
           }
         case PendingAnswerStatus.failed:
           if (quizError == null) {
-            throw const FormatException('Failed entry has no quiz error.');
+            throw const FormatException("Failed entry has no quiz error.");
           }
           if (entry.lastError != quizError) {
-            throw const FormatException(
-              'Failed entry error differs from quiz error.',
-            );
+            throw const FormatException("Failed entry error differs from quiz error.");
           }
       }
     }
@@ -111,16 +102,13 @@ final class _QueueUpdate {
 }
 
 base class ChangeQueueBase implements ChangeQueue {
-  ChangeQueueBase({
-    required String userId,
-    required QueueStorage storage,
-    QueueCorruptionReporter? onCorruptData,
-  }) : _userId = userId,
-       _storage = storage,
-       _onCorruptData = onCorruptData,
-       _mainKey = 'queue.$userId' {
+  ChangeQueueBase({required String userId, required QueueStorage storage, QueueCorruptionReporter? onCorruptData})
+    : _userId = userId,
+      _storage = storage,
+      _onCorruptData = onCorruptData,
+      _mainKey = "queue.$userId" {
     if (userId.isEmpty) {
-      throw ArgumentError.value(userId, 'userId', 'Owner id cannot be empty.');
+      throw ArgumentError.value(userId, "userId", "Owner id cannot be empty.");
     }
     _ready = _initialize();
   }
@@ -131,13 +119,12 @@ base class ChangeQueueBase implements ChangeQueue {
   final String _mainKey;
 
   late final Future<void> _ready;
-  Future<void> _tail = Future<void>.value();
-  _QueueState _state = _QueueState();
+  var _tail = Future<void>.value();
+  var _state = _QueueState();
   Object? _loadError;
-  bool _disposed = false;
+  var _disposed = false;
   var _revision = 0;
-  final StreamController<_QueueUpdate> _updates =
-      StreamController<_QueueUpdate>.broadcast();
+  final _updates = StreamController<_QueueUpdate>.broadcast();
 
   @override
   Future<void> enqueue(PendingAnswer entry) {
@@ -159,8 +146,7 @@ base class ChangeQueueBase implements ChangeQueue {
     return _serialize(() async {
       final state = await _readForOperation();
       for (final entry in state.entries) {
-        if (entry.status == PendingAnswerStatus.pending &&
-            !state.errors.containsKey(entry.quizId)) {
+        if (entry.status == PendingAnswerStatus.pending && !state.errors.containsKey(entry.quizId)) {
           return entry;
         }
       }
@@ -172,7 +158,7 @@ base class ChangeQueueBase implements ChangeQueue {
   Future<void> markSent(String requestId) {
     _assertOpen();
     if (requestId.isEmpty) {
-      throw ArgumentError.value(requestId, 'requestId', 'Cannot be empty.');
+      throw ArgumentError.value(requestId, "requestId", "Cannot be empty.");
     }
     return _mutate((state) {
       state.entries.removeWhere((entry) => entry.requestId == requestId);
@@ -183,20 +169,17 @@ base class ChangeQueueBase implements ChangeQueue {
   Future<void> markFailed(String quizId, String error) {
     _assertOpen();
     if (quizId.isEmpty) {
-      throw ArgumentError.value(quizId, 'quizId', 'Cannot be empty.');
+      throw ArgumentError.value(quizId, "quizId", "Cannot be empty.");
     }
     if (error.isEmpty) {
-      throw ArgumentError.value(error, 'error', 'Cannot be empty.');
+      throw ArgumentError.value(error, "error", "Cannot be empty.");
     }
     return _mutate((state) {
       state.errors[quizId] = error;
       for (var index = 0; index < state.entries.length; index++) {
         final entry = state.entries[index];
         if (entry.quizId == quizId) {
-          state.entries[index] = entry.withStatus(
-            PendingAnswerStatus.failed,
-            lastError: error,
-          );
+          state.entries[index] = entry.withStatus(PendingAnswerStatus.failed, lastError: error);
         }
       }
     });
@@ -206,15 +189,11 @@ base class ChangeQueueBase implements ChangeQueue {
   Future<int> discardFailed(String quizId) {
     _assertOpen();
     if (quizId.isEmpty) {
-      throw ArgumentError.value(quizId, 'quizId', 'Cannot be empty.');
+      throw ArgumentError.value(quizId, "quizId", "Cannot be empty.");
     }
     return _mutate((state) {
       final before = state.entries.length;
-      state.entries.removeWhere(
-        (entry) =>
-            entry.quizId == quizId &&
-            entry.status == PendingAnswerStatus.failed,
-      );
+      state.entries.removeWhere((entry) => entry.quizId == quizId && entry.status == PendingAnswerStatus.failed);
       state.errors.remove(quizId);
       return before - state.entries.length;
     });
@@ -233,7 +212,7 @@ base class ChangeQueueBase implements ChangeQueue {
         }
       },
       onDone: () {
-        if (!localController.isClosed) localController.close();
+        if (!localController.isClosed) unawaited(localController.close());
       },
     );
 
@@ -266,11 +245,11 @@ base class ChangeQueueBase implements ChangeQueue {
 
       try {
         _state = _QueueState.fromJson(jsonDecode(raw));
-      } catch (error) {
+      } on Object catch (error) {
         await _preserveCorruptValue(raw, error);
         _state = _QueueState();
       }
-    } catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       _state = _QueueState();
       _loadError = error;
       _loadErrorStackTrace = stackTrace;
@@ -283,9 +262,7 @@ base class ChangeQueueBase implements ChangeQueue {
     var suffix = 0;
     late final String backupKey;
     while (true) {
-      final candidate = suffix == 0
-          ? '$_mainKey.corrupt'
-          : '$_mainKey.corrupt.$suffix';
+      final candidate = suffix == 0 ? "$_mainKey.corrupt" : "$_mainKey.corrupt.$suffix";
       if (!await _storage.containsKey(candidate)) {
         backupKey = candidate;
         break;
@@ -299,13 +276,8 @@ base class ChangeQueueBase implements ChangeQueue {
     final reporter = _onCorruptData;
     if (reporter != null) {
       try {
-        reporter(
-          QueueCorruptionReport(
-            backupKey: backupKey,
-            errorType: error.runtimeType.toString(),
-          ),
-        );
-      } catch (_) {}
+        reporter(QueueCorruptionReport(backupKey: backupKey, errorType: error.runtimeType.toString()));
+      } on Object catch (_) {}
     }
   }
 
@@ -319,11 +291,7 @@ base class ChangeQueueBase implements ChangeQueue {
     await _ready;
     final error = _loadError;
     if (error != null) {
-      final stackTrace = _loadErrorStackTrace;
-      if (stackTrace == null) {
-        throw error;
-      }
-      Error.throwWithStackTrace(error, stackTrace);
+      Error.throwWithStackTrace(error, _loadErrorStackTrace ?? StackTrace.current);
     }
     return _state.copy();
   }
@@ -363,7 +331,7 @@ base class ChangeQueueBase implements ChangeQueue {
 
   void _assertOpen() {
     if (_disposed) {
-      throw StateError('Change queue is disposed. User id: $_userId');
+      throw StateError("Change queue is disposed. User id: $_userId");
     }
   }
 }

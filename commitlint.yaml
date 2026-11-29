@@ -13,3 +13,4 @@ rules:
       - grades
       - quizzes
       - study
+      - sync
