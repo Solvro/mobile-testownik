@@ -1,4 +1,4 @@
-package com.example.mobile_testownik
+package com.solvro.testownik
 
 import io.flutter.embedding.android.FlutterActivity
 
