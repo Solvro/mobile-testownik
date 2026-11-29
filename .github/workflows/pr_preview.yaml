@@ -104,7 +104,7 @@ jobs:
 
       - name: Upload preview APK
         id: upload-apk
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.apk-meta.outputs.artifact_name }}
           path: ${{ steps.apk-meta.outputs.apk_filename }}
