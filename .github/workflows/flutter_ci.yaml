@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Check available Dart fixes (warning only)
+        run: |
+          OUTPUT=$(dart fix --dry-run 2>&1) || true
+          echo "$OUTPUT"
+
+          if ! printf '%s\n' "$OUTPUT" | grep -Fq "Nothing to fix!"; then
+            echo "::warning title=Dart fixes available::Automated fixes are available. Run 'dart fix --apply' locally to apply them."
+            {
+              echo "### Automated Dart fixes available"
+              echo 'Run `dart fix --apply` locally to apply the suggested fixes:'
+              echo '```text'
+              printf '%s\n' "$OUTPUT"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Analyze project source (Flutter)
+        run: flutter analyze --fatal-infos
+
+      - name: Analyze project source (Dart & plugins)
+        run: dart analyze --fatal-infos
+
+      - name: Flutter tests
+        run: flutter test
