@@ -1,0 +1,172 @@
+name: PR Preview APK
+
+on:
+  pull_request:
+    branches: ["**"]
+    paths:
+      - "lib/**"
+      - "android/**"
+      - "assets/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - ".github/workflows/pr_preview.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-preview:
+    name: Build Android Preview APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Configure Android release signing
+        id: signing
+        env:
+          KEY_PROPERTIES: ${{ secrets.KEY_PROPERTIES }}
+          GOOGLE_STORE_FILE_JKS_B64: ${{ secrets.GOOGLE_STORE_FILE_JKS_B64 }}
+        run: |
+          if [ -n "${KEY_PROPERTIES:-}" ] && [ -n "${GOOGLE_STORE_FILE_JKS_B64:-}" ]; then
+            printf '%s\n' "$KEY_PROPERTIES" > android/key.properties
+            STORE_FILE=$(grep -E '^storeFile=' android/key.properties | head -n 1 | cut -d'=' -f2- | tr -d '\r')
+            STORE_FILE="${STORE_FILE:-upload-keystore.jks}"
+            if [[ "$STORE_FILE" = /* ]]; then
+              TARGET_KEYSTORE="$STORE_FILE"
+            else
+              TARGET_KEYSTORE="android/app/${STORE_FILE}"
+            fi
+            mkdir -p "$(dirname "$TARGET_KEYSTORE")"
+            printf '%s' "$GOOGLE_STORE_FILE_JKS_B64" | tr -d '[:space:]' | base64 -d > "$TARGET_KEYSTORE"
+            test -s "$TARGET_KEYSTORE"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Signing secrets (KEY_PROPERTIES / GOOGLE_STORE_FILE_JKS_B64) are not available — building with debug signing."
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Prepare APK artifact
+        id: apk-meta
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          SHORT_SHA="${HEAD_SHA::7}"
+          VERSION=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
+
+          if [ -n "${PR_NUMBER:-}" ]; then
+            ARTIFACT_NAME="testownik-pr-${PR_NUMBER}-${SHORT_SHA}"
+          else
+            ARTIFACT_NAME="testownik-preview-${SHORT_SHA}"
+          fi
+
+          APK_FILENAME="${ARTIFACT_NAME}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "${APK_FILENAME}"
+
+          {
+            echo "artifact_name=${ARTIFACT_NAME}"
+            echo "apk_filename=${APK_FILENAME}"
+            echo "short_sha=${SHORT_SHA}"
+            echo "head_sha=${HEAD_SHA}"
+            echo "version=${VERSION}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload preview APK
+        id: upload-apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk-meta.outputs.artifact_name }}
+          path: ${{ steps.apk-meta.outputs.apk_filename }}
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Comment PR with APK link
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        env:
+          ARTIFACT_NAME: ${{ steps.apk-meta.outputs.artifact_name }}
+          ARTIFACT_URL: ${{ steps.upload-apk.outputs.artifact-url }}
+          HEAD_SHA: ${{ steps.apk-meta.outputs.head_sha }}
+          SHORT_SHA: ${{ steps.apk-meta.outputs.short_sha }}
+          APP_VERSION: ${{ steps.apk-meta.outputs.version }}
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+        with:
+          script: |
+            const marker = '<!-- pr-preview-apk -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const serverUrl = process.env.GITHUB_SERVER_URL;
+            const runId = process.env.GITHUB_RUN_ID;
+            const artifactName = process.env.ARTIFACT_NAME;
+            const artifactUrl = process.env.ARTIFACT_URL;
+            const headSha = process.env.HEAD_SHA;
+            const shortSha = process.env.SHORT_SHA;
+            const appVersion = process.env.APP_VERSION;
+            const signingMode = process.env.SIGNING_MODE || 'debug';
+
+            const runUrl = `${serverUrl}/${owner}/${repo}/actions/runs/${runId}`;
+            const commitUrl = `${serverUrl}/${owner}/${repo}/commit/${headSha}`;
+            const downloadLink = artifactUrl || runUrl;
+
+            const body = [
+              marker,
+              '### Android Preview Build',
+              '',
+              `- **Download APK:** [${artifactName}.apk](${downloadLink})`,
+              `- **Commit:** [\`${shortSha}\`](${commitUrl})`,
+              `- **Version:** \`${appVersion}\``,
+              `- **Signing:** \`${signingMode}\``,
+              `- **Workflow run:** [#${runId}](${runUrl})`,
+            ].join('\n');
+
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner, repo, issue_number, per_page: 100 },
+            );
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
