@@ -62,3 +62,6 @@ key.properties
 *.pem
 *service-account*.json
 *service_account*.json
+
+# FVM Version Cache
+.fvm/
