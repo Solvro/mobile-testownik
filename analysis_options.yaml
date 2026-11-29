@@ -1,5 +1,11 @@
 include: package:solvro_config/app.yaml
 
+analyzer:
+  exclude:
+    - "**/*.freezed.dart"
+    - "**/*.g.dart"
+    - "**/*.gen.dart"
+
 plugins:
   solvro_config:
     version: ^1.9.0

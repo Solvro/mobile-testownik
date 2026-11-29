@@ -44,6 +44,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Excluding generated files
+*.g.dart
+*.gen.dart
+*.freezed.dart
+
 # Signing keys, keystores, and release credentials
 key.properties
 *.jks
