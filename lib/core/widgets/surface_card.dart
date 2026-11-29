@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../theme/app_colors.dart';
-import '../theme/app_radii.dart';
-import '../theme/app_shadows.dart';
+import "../theme/app_colors.dart";
+import "../theme/app_radii.dart";
+import "../theme/app_shadows.dart";
 
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
@@ -35,10 +35,7 @@ class SurfaceCard extends StatelessWidget {
             ? const RadialGradient(
                 center: Alignment.topLeft,
                 radius: 1.4,
-                colors: [
-                  AppColors.cardGradientFrom,
-                  AppColors.cardGradientTo,
-                ],
+                colors: [AppColors.cardGradientFrom, AppColors.cardGradientTo],
               )
             : null,
         borderRadius: BorderRadius.circular(borderRadius),

@@ -1,20 +1,16 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../theme/app_colors.dart';
+import "../theme/app_colors.dart";
 
 class GradientScaffoldBackground extends StatelessWidget {
-  const GradientScaffoldBackground({
-    super.key,
-    required this.child,
-    this.isRadialHero = false,
-  });
+  const GradientScaffoldBackground({super.key, required this.child, this.isRadialHero = false});
 
   final Widget child;
   final bool isRadialHero;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ColoredBox(
       color: AppColors.background,
       child: Stack(
         fit: StackFit.expand,
@@ -24,7 +20,7 @@ class GradientScaffoldBackground extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
-                    center: const Alignment(0, -1),
+                    center: Alignment.topCenter,
                     radius: 1.15,
                     colors: [
                       AppColors.backgroundGradientFrom.withValues(alpha: 0.55),

@@ -1,37 +1,22 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
 
 enum ConnectionBadgeState { connected, reconnecting, offline }
 
 class ConnectionStatusPill extends StatelessWidget {
-  const ConnectionStatusPill({
-    super.key,
-    this.state = ConnectionBadgeState.connected,
-  });
+  const ConnectionStatusPill({super.key, this.state = ConnectionBadgeState.connected});
 
   final ConnectionBadgeState state;
 
   @override
   Widget build(BuildContext context) {
     final (String label, Color accent, Color textColor) = switch (state) {
-      ConnectionBadgeState.connected => (
-        'Połączono na żywo',
-        AppColors.green500,
-        AppColors.greenText,
-      ),
-      ConnectionBadgeState.reconnecting => (
-        'Łączenie…',
-        AppColors.yellow500,
-        AppColors.yellowText,
-      ),
-      ConnectionBadgeState.offline => (
-        'Rozłączono – postęp zapisany lokalnie',
-        AppColors.gray500,
-        AppColors.gray600,
-      ),
+      ConnectionBadgeState.connected => ("Połączono na żywo", AppColors.green500, AppColors.greenText),
+      ConnectionBadgeState.reconnecting => ("Łączenie…", AppColors.yellow500, AppColors.yellowText),
+      ConnectionBadgeState.offline => ("Rozłączono – postęp zapisany lokalnie", AppColors.gray500, AppColors.gray600),
     };
 
     return Container(
@@ -51,19 +36,11 @@ class ConnectionStatusPill extends StatelessWidget {
             decoration: BoxDecoration(
               color: accent,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.25),
-                  spreadRadius: 3,
-                ),
-              ],
+              boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.25), spreadRadius: 3)],
             ),
           ),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTypography.caption.copyWith(color: textColor),
-          ),
+          Text(label, style: AppTypography.caption.copyWith(color: textColor)),
         ],
       ),
     );

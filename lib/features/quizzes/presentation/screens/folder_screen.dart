@@ -1,32 +1,27 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/gradient_scaffold_background.dart';
-import '../../../study/presentation/screens/quiz_question_screen.dart';
-import '../../data/quizzes_mock_data.dart';
-import '../widgets/quiz_list_tile.dart';
-import '../widgets/quiz_mode_sheet.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../../../study/presentation/screens/quiz_question_screen.dart";
+import "../../data/quizzes_mock_data.dart";
+import "../widgets/quiz_list_tile.dart";
+import "../widgets/quiz_mode_sheet.dart";
 
 class FolderScreen extends StatelessWidget {
-  const FolderScreen({
-    super.key,
-    required this.folder,
-    required this.onBack,
-  });
+  const FolderScreen({super.key, required this.folder, required this.onBack});
 
   final MockFolderItem folder;
   final VoidCallback onBack;
 
   void _openQuiz(BuildContext context, String title) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QuizQuestionScreen(title: title),
-      ),
-    );
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: title))));
   }
 
   @override
@@ -43,7 +38,10 @@ class FolderScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: onBack,
+                    onTap: () {
+                      unawaited(HapticFeedback.lightImpact());
+                      onBack();
+                    },
                     behavior: HitTestBehavior.opaque,
                     child: SizedBox(
                       height: 40,
@@ -54,14 +52,10 @@ class FolderScreen extends StatelessWidget {
                             LucideIcons.chevronLeft,
                             size: 20,
                             color: AppColors.accentForeground,
+                            semanticLabel: "Wróć do quizów",
                           ),
                           const SizedBox(width: 2),
-                          Text(
-                            'Quizy',
-                            style: AppTypography.label.copyWith(
-                              color: AppColors.accentForeground,
-                            ),
-                          ),
+                          Text("Quizy", style: AppTypography.label.copyWith(color: AppColors.accentForeground)),
                         ],
                       ),
                     ),
@@ -70,17 +64,19 @@ class FolderScreen extends StatelessWidget {
                     width: 40,
                     height: 40,
                     child: IconButton(
-                      onPressed: () {},
+                      tooltip: "Więcej opcji",
+                      onPressed: () {
+                        unawaited(HapticFeedback.lightImpact());
+                      },
                       icon: const Icon(
                         LucideIcons.ellipsisVertical,
                         size: 18,
                         color: AppColors.foreground,
+                        semanticLabel: "Więcej opcji",
                       ),
                       padding: EdgeInsets.zero,
                       style: IconButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadii.md),
-                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                       ),
                     ),
                   ),
@@ -101,6 +97,7 @@ class FolderScreen extends StatelessWidget {
                       LucideIcons.folder,
                       size: 24,
                       color: AppColors.accentForeground,
+                      semanticLabel: "Folder",
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -108,15 +105,10 @@ class FolderScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          folder.name,
-                          style: AppTypography.heading,
-                        ),
+                        Text(folder.name, style: AppTypography.heading),
                         Text(
                           folder.detailsMeta,
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColors.mutedForeground,
-                          ),
+                          style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
                         ),
                       ],
                     ),
@@ -135,42 +127,28 @@ class FolderScreen extends StatelessWidget {
                 child: TextField(
                   style: AppTypography.body,
                   decoration: InputDecoration(
-                    hintText: 'Szukaj w folderze',
-                    hintStyle: AppTypography.body.copyWith(
-                      color: AppColors.mutedForeground.withValues(alpha: 0.7),
-                    ),
+                    hintText: "Szukaj w folderze",
+                    hintStyle: AppTypography.body.copyWith(color: AppColors.mutedForeground.withValues(alpha: 0.7)),
                     prefixIcon: const Icon(
                       LucideIcons.search,
                       size: 16,
                       color: AppColors.mutedForeground,
+                      semanticLabel: "Szukaj",
                     ),
-                    prefixIconConstraints: const BoxConstraints(
-                      minWidth: 38,
-                      minHeight: 40,
-                    ),
+                    prefixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 40),
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
               // MOCK DATA
-              for (
-                int i = 0;
-                i < QuizzesMockData.folderQuizzes.length;
-                i++
-              ) ...[
+              for (int i = 0; i < QuizzesMockData.folderQuizzes.length; i++) ...[
                 if (i > 0) const SizedBox(height: 8),
                 QuizListTile(
                   quiz: QuizzesMockData.folderQuizzes[i],
-                  onTap: () => _openQuiz(
-                    context,
-                    QuizzesMockData.folderQuizzes[i].title,
-                  ),
+                  onTap: () => _openQuiz(context, QuizzesMockData.folderQuizzes[i].title),
                   onMenuTap: () => showQuizModeSheet(
                     context,
                     quizTitle: QuizzesMockData.folderQuizzes[i].title,

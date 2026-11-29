@@ -1,22 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../app/presentation/screens/main_shell_screen.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/gradient_scaffold_background.dart';
-import '../widgets/login_hero_illustration.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../app/presentation/screens/main_shell_screen.dart";
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../widgets/login_hero_illustration.dart";
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   void _openMainShell(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const MainShellScreen(),
-      ),
-    );
+    unawaited(Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const MainShellScreen())));
   }
 
   @override
@@ -44,6 +43,7 @@ class LoginScreen extends StatelessWidget {
                         LucideIcons.check,
                         size: 20,
                         color: AppColors.primaryForeground,
+                        semanticLabel: "Logo Testownik",
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -51,42 +51,31 @@ class LoginScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Testownik',
+                          "Testownik",
                           style: AppTypography.headingSm.copyWith(
                             height: 24 / 20,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.5,
                           ),
                         ),
-                        Text(
-                          'by KN Solvro',
-                          style: AppTypography.caption,
-                        ),
+                        Text("by KN Solvro", style: AppTypography.caption),
                       ],
                     ),
                   ],
                 ),
                 const Expanded(
                   child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: LoginHeroIllustration(),
-                    ),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: LoginHeroIllustration()),
                   ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Twoje narzędzie do nauki na PWr',
-                      style: AppTypography.headingLg,
-                    ),
+                    Text("Twoje narzędzie do nauki na PWr", style: AppTypography.headingLg),
                     const SizedBox(height: 10),
                     Text(
-                      'Quizy, fiszki i oceny w jednym miejscu. Utknąłeś na pytaniu? Zapytaj AI.',
-                      style: AppTypography.body.copyWith(
-                        color: AppColors.mutedForeground,
-                      ),
+                      "Quizy, fiszki i oceny w jednym miejscu. Utknąłeś na pytaniu? Zapytaj AI.",
+                      style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
                     ),
                   ],
                 ),
@@ -102,14 +91,14 @@ class LoginScreen extends StatelessWidget {
                       gradient: const RadialGradient(
                         center: Alignment.topLeft,
                         radius: 2.2,
-                        colors: [
-                          AppColors.ctaGradientFrom,
-                          AppColors.ctaGradientTo,
-                        ],
+                        colors: [AppColors.ctaGradientFrom, AppColors.ctaGradientTo],
                       ),
                     ),
                     child: InkWell(
-                      onTap: () => _openMainShell(context),
+                      onTap: () {
+                        unawaited(HapticFeedback.lightImpact());
+                        _openMainShell(context);
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -117,13 +106,12 @@ class LoginScreen extends StatelessWidget {
                             LucideIcons.logIn,
                             size: 18,
                             color: AppColors.primaryForeground,
+                            semanticLabel: "Zaloguj się",
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Zaloguj się',
-                            style: AppTypography.labelSemiBold.copyWith(
-                              color: AppColors.primaryForeground,
-                            ),
+                            "Zaloguj się",
+                            style: AppTypography.labelSemiBold.copyWith(color: AppColors.primaryForeground),
                           ),
                         ],
                       ),
@@ -133,24 +121,24 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text.rich(
                   TextSpan(
-                    text: 'Logując się, akceptujesz ',
+                    text: "Logując się, akceptujesz ",
                     children: [
                       TextSpan(
-                        text: 'Regulamin',
+                        text: "Regulamin",
                         style: AppTypography.captionRegular.copyWith(
                           height: 18 / 12,
                           decoration: TextDecoration.underline,
                         ),
                       ),
-                      const TextSpan(text: ' i '),
+                      const TextSpan(text: " i "),
                       TextSpan(
-                        text: 'Politykę prywatności',
+                        text: "Politykę prywatności",
                         style: AppTypography.captionRegular.copyWith(
                           height: 18 / 12,
                           decoration: TextDecoration.underline,
                         ),
                       ),
-                      const TextSpan(text: '.'),
+                      const TextSpan(text: "."),
                     ],
                   ),
                   textAlign: TextAlign.center,

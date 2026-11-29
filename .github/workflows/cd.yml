@@ -1,0 +1,95 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+jobs:
+  check-version:
+    name: Check pubspec.yaml version
+    runs-on: ubuntu-latest
+    outputs:
+      version_bumped: ${{ steps.check.outputs.version_bumped }}
+      version: ${{ steps.check.outputs.version }}
+      build_number: ${{ steps.check.outputs.build_number }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if version was bumped
+        id: check
+        run: |
+          CURR_RAW=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
+          CURR_VERSION="${CURR_RAW%%+*}"
+          if [[ "$CURR_RAW" == *"+"* ]]; then
+            CURR_BUILD="${CURR_RAW#*+}"
+          else
+            CURR_BUILD=""
+          fi
+
+          echo "Current version: ${CURR_VERSION} (build: ${CURR_BUILD:-none})"
+
+          BUMPED="false"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            echo "Manual dispatch — forcing release."
+            BUMPED="true"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            PREV_RAW=$(git show HEAD^:pubspec.yaml 2>/dev/null | grep -E '^version:' | head -n 1 | awk '{print $2}' || true)
+            PREV_VERSION="${PREV_RAW%%+*}"
+            echo "Previous version: ${PREV_VERSION:-none}"
+
+            if [ -n "$PREV_VERSION" ] && [ "$CURR_VERSION" != "$PREV_VERSION" ]; then
+              HIGHER=$(printf '%s\n%s\n' "$PREV_VERSION" "$CURR_VERSION" | sort -V | tail -n 1)
+              if [ "$HIGHER" = "$CURR_VERSION" ]; then
+                echo "Version bumped: ${PREV_VERSION} -> ${CURR_VERSION}"
+                BUMPED="true"
+              else
+                echo "Version was not incremented (${PREV_VERSION} -> ${CURR_VERSION}), skipping release."
+              fi
+            else
+              echo "Version unchanged, skipping release."
+            fi
+          else
+            echo "No parent commit found, skipping automatic release."
+          fi
+
+          {
+            echo "version_bumped=${BUMPED}"
+            echo "version=${CURR_VERSION}"
+            echo "build_number=${CURR_BUILD}"
+          } >> "$GITHUB_OUTPUT"
+
+  verify-ci:
+    name: Verify CI (format, analyze, test)
+    needs: check-version
+    if: needs.check-version.outputs.version_bumped == 'true'
+    uses: ./.github/workflows/flutter_ci.yaml
+
+  prepare-changelog:
+    name: Prepare Changelog
+    needs: check-version
+    if: needs.check-version.outputs.version_bumped == 'true'
+    uses: ./.github/workflows/auto-changelog.yaml
+
+  release-github:
+    name: Publish GitHub Release
+    needs: [check-version, verify-ci, prepare-changelog]
+    if: needs.check-version.outputs.version_bumped == 'true'
+    uses: ./.github/workflows/deploy-github-release.yml
+    with:
+      version: ${{ needs.check-version.outputs.version }}
+      build_number: ${{ needs.check-version.outputs.build_number }}
+      latest_changelog: ${{ needs.prepare-changelog.outputs.latest_changelog }}
+    secrets: inherit

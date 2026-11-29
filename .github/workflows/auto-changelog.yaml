@@ -1,0 +1,73 @@
+name: Generate Changelog
+
+on:
+  workflow_call:
+    outputs:
+      latest_changelog:
+        description: "Changelog for the latest version"
+        value: ${{ jobs.generate-changelog.outputs.latest_changelog }}
+
+permissions:
+  contents: read
+
+jobs:
+  generate-changelog:
+    name: Generate Changelog
+    runs-on: ubuntu-latest
+    outputs:
+      latest_changelog: ${{ steps.extract.outputs.latest_changelog }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create ephemeral tags from pubspec.yaml version history
+        run: |
+          git log --reverse --format="%H" pubspec.yaml | while read -r commit; do
+            version=$(git show "$commit:pubspec.yaml" 2>/dev/null | grep -E "^version:" | head -n 1 | awk '{print $2}' | cut -d'+' -f1 || true)
+            if [ -n "$version" ]; then
+              git tag "v$version" "$commit" 2>/dev/null || true
+            fi
+          done
+
+      - name: Generate changelog with git-cliff
+        uses: orhun/git-cliff-action@v4
+        with:
+          args: -vv
+        env:
+          OUTPUT: CHANGELOG.md
+
+      - name: Extract latest version changelog
+        id: extract
+        run: |
+          CHANGELOG=""
+          if [ -f CHANGELOG.md ]; then
+            CHANGELOG=$(awk '
+              /^## \[/ {
+                if (tolower($0) ~ /unreleased/) { next }
+                if (found) { exit }
+                found = 1
+                next
+              }
+              found { print }
+            ' CHANGELOG.md)
+
+            if [ -z "$(printf '%s' "$CHANGELOG" | tr -d '[:space:]')" ]; then
+              CHANGELOG=$(awk '
+                /^## \[/ {
+                  if (found) { exit }
+                  found = 1
+                  next
+                }
+                found { print }
+              ' CHANGELOG.md)
+            fi
+          fi
+
+          {
+            echo "latest_changelog<<__CHANGELOG_EOF__"
+            printf '%s\n' "$CHANGELOG"
+            echo "__CHANGELOG_EOF__"
+          } >> "$GITHUB_OUTPUT"

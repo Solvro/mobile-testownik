@@ -1,17 +1,14 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../../../features/account/presentation/screens/account_screen.dart';
-import '../../../features/grades/presentation/screens/grades_screen.dart';
-import '../../../features/quizzes/data/quizzes_mock_data.dart';
-import '../../../features/quizzes/presentation/screens/folder_screen.dart';
-import '../../../features/quizzes/presentation/screens/quizzes_screen.dart';
-import '../widgets/app_bottom_nav_bar.dart';
+import "../../../features/account/presentation/screens/account_screen.dart";
+import "../../../features/grades/presentation/screens/grades_screen.dart";
+import "../../../features/quizzes/data/quizzes_mock_data.dart";
+import "../../../features/quizzes/presentation/screens/folder_screen.dart";
+import "../../../features/quizzes/presentation/screens/quizzes_screen.dart";
+import "../widgets/app_bottom_nav_bar.dart";
 
 class MainShellScreen extends StatefulWidget {
-  const MainShellScreen({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const MainShellScreen({super.key, this.initialIndex = 0});
 
   final int initialIndex;
 
@@ -60,22 +57,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
         body: IndexedStack(
           index: _currentIndex,
           children: [
-            _openedFolder != null
-                ? FolderScreen(
-                    folder: _openedFolder!,
-                    onBack: _closeFolder,
-                  )
-                : QuizzesScreen(
-                    onOpenFolder: _openFolder,
-                  ),
+            if (_openedFolder != null)
+              FolderScreen(folder: _openedFolder!, onBack: _closeFolder)
+            else
+              QuizzesScreen(onOpenFolder: _openFolder),
             const GradesScreen(),
             const AccountScreen(),
           ],
         ),
-        bottomNavigationBar: AppBottomNavBar(
-          currentIndex: _currentIndex,
-          onSelect: _onSelectTab,
-        ),
+        bottomNavigationBar: AppBottomNavBar(currentIndex: _currentIndex, onSelect: _onSelectTab),
       ),
     );
   }

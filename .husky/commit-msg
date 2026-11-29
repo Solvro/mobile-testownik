@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+if command -v dart >/dev/null 2>&1; then
+  dart run commitlint_cli --edit "$1"
+elif command -v fvm >/dev/null 2>&1; then
+  fvm exec dart run commitlint_cli --edit "$1"
+else
+  echo "Error: neither 'dart' nor 'fvm' was found in PATH." >&2
+  exit 127
+fi

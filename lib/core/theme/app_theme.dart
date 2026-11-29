@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import "package:flutter/material.dart";
+import "package:google_fonts/google_fonts.dart";
 
-import 'app_colors.dart';
+import "app_colors.dart";
 
 abstract final class AppTheme {
   static ThemeData get light {
@@ -21,8 +21,6 @@ abstract final class AppTheme {
         secondary: AppColors.secondary,
         onSecondary: AppColors.secondaryForeground,
         error: AppColors.destructive,
-        onError: AppColors.background,
-        surface: AppColors.background,
         onSurface: AppColors.foreground,
         outline: AppColors.border,
       ),

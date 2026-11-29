@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_shadows.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/gradient_scaffold_background.dart';
-import '../../data/study_mock_data.dart';
-import '../widgets/flashcard_view.dart';
-import '../widgets/quiz_ai_chat_sheet.dart';
-import 'quiz_question_screen.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_shadows.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../../data/study_mock_data.dart";
+import "../widgets/flashcard_view.dart";
+import "../widgets/quiz_ai_chat_sheet.dart";
+import "quiz_question_screen.dart";
 
 class FlashcardsScreen extends StatefulWidget {
-  const FlashcardsScreen({
-    super.key,
-    this.title,
-  });
+  const FlashcardsScreen({super.key, this.title});
 
   final String? title;
 
@@ -24,8 +24,8 @@ class FlashcardsScreen extends StatefulWidget {
 }
 
 class _FlashcardsScreenState extends State<FlashcardsScreen> {
-  int _index = 0;
-  bool _flipped = false;
+  var _index = 0;
+  var _flipped = false;
   // MOCK DATA
   int _known = StudyMockData.initialKnownCount;
   // MOCK DATA
@@ -56,11 +56,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   @override
   Widget build(BuildContext context) {
     // MOCK DATA
-    final String deckTitle =
-        widget.title ?? StudyMockData.defaultFlashcardsTitle;
+    final String deckTitle = widget.title ?? StudyMockData.defaultFlashcardsTitle;
     // MOCK DATA
-    final MockFlashcardItem card =
-        StudyMockData.flashcards[_index % StudyMockData.flashcards.length];
+    final MockFlashcardItem card = StudyMockData.flashcards[_index % StudyMockData.flashcards.length];
     final int pos = _known + _again + 1;
     // MOCK DATA
     final double progress = (pos / StudyMockData.flashcardsTotal).clamp(0, 1);
@@ -79,17 +77,20 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                       width: 40,
                       height: 40,
                       child: IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        tooltip: "Zamknij",
+                        onPressed: () {
+                          unawaited(HapticFeedback.lightImpact());
+                          Navigator.of(context).pop();
+                        },
                         icon: const Icon(
                           LucideIcons.x,
                           size: 20,
                           color: AppColors.foreground,
+                          semanticLabel: "Zamknij",
                         ),
                         padding: EdgeInsets.zero,
                         style: IconButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadii.md),
-                          ),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                         ),
                       ),
                     ),
@@ -101,9 +102,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                             deckTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.labelSm.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.labelSm.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 4),
                           Container(
@@ -111,9 +110,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             decoration: BoxDecoration(
                               color: AppColors.accent,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.pill,
-                              ),
+                              borderRadius: BorderRadius.circular(AppRadii.pill),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -122,13 +119,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                   LucideIcons.layers,
                                   size: 12,
                                   color: AppColors.accentForeground,
+                                  semanticLabel: "Tryb fiszek",
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Tryb fiszek',
-                                  style: AppTypography.caption.copyWith(
-                                    color: AppColors.accentForeground,
-                                  ),
+                                  "Tryb fiszek",
+                                  style: AppTypography.caption.copyWith(color: AppColors.accentForeground),
                                 ),
                               ],
                             ),
@@ -141,12 +137,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                       width: 40,
                       height: 40,
                       child: IconButton(
+                        tooltip: "Przełącz na tryb quizu",
                         onPressed: () {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                              builder: (_) => QuizQuestionScreen(
-                                title: deckTitle,
-                              ),
+                          unawaited(HapticFeedback.lightImpact());
+                          unawaited(
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: deckTitle)),
                             ),
                           );
                         },
@@ -154,12 +150,11 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                           LucideIcons.bookOpen,
                           size: 20,
                           color: AppColors.foreground,
+                          semanticLabel: "Tryb quizu",
                         ),
                         padding: EdgeInsets.zero,
                         style: IconButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadii.md),
-                          ),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
                         ),
                       ),
                     ),
@@ -176,7 +171,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                           Flexible(
                             child: Text(
                               // MOCK DATA
-                              'Karta $pos z ${StudyMockData.flashcardsTotal}',
+                              "Karta $pos z ${StudyMockData.flashcardsTotal}",
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSm,
                             ),
@@ -188,21 +183,17 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    'Umiem: $_known',
+                                    "Umiem: $_known",
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelSm.copyWith(
-                                      color: AppColors.greenText,
-                                    ),
+                                    style: AppTypography.labelSm.copyWith(color: AppColors.greenText),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Flexible(
                                   child: Text(
-                                    'Powtórka: $_again',
+                                    "Powtórka: $_again",
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelSm.copyWith(
-                                      color: AppColors.yellowText,
-                                    ),
+                                    style: AppTypography.labelSm.copyWith(color: AppColors.yellowText),
                                   ),
                                 ),
                               ],
@@ -217,9 +208,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                           value: progress,
                           minHeight: 8,
                           backgroundColor: AppColors.muted,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
-                          ),
+                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                         ),
                       ),
                     ],
@@ -239,7 +228,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: _markAgain,
+                        onTap: () {
+                          unawaited(HapticFeedback.lightImpact());
+                          _markAgain();
+                        },
                         child: Container(
                           height: 52,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -256,11 +248,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                 LucideIcons.rotateCcw,
                                 size: 18,
                                 color: AppColors.foreground,
+                                semanticLabel: "Powtórz",
                               ),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  'Jeszcze nie',
+                                  "Jeszcze nie",
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.labelSemiBold,
                                 ),
@@ -273,7 +266,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: GestureDetector(
-                        onTap: _markKnown,
+                        onTap: () {
+                          unawaited(HapticFeedback.lightImpact());
+                          _markKnown();
+                        },
                         child: Container(
                           height: 52,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -288,15 +284,14 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                 LucideIcons.check,
                                 size: 18,
                                 color: AppColors.primaryForeground,
+                                semanticLabel: "Umiem",
                               ),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  'Umiem',
+                                  "Umiem",
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.labelSemiBold.copyWith(
-                                    color: AppColors.primaryForeground,
-                                  ),
+                                  style: AppTypography.labelSemiBold.copyWith(color: AppColors.primaryForeground),
                                 ),
                               ),
                             ],
@@ -309,13 +304,14 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                 const SizedBox(height: 12),
                 Center(
                   child: GestureDetector(
-                    onTap: () => showQuizAiChatSheet(context),
+                    onTap: () {
+                      unawaited(HapticFeedback.lightImpact());
+                      unawaited(showQuizAiChatSheet(context));
+                    },
                     child: Container(
                       height: 36,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadii.md),
-                      ),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadii.md)),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -323,13 +319,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                             LucideIcons.sparkles,
                             size: 16,
                             color: AppColors.primary,
+                            semanticLabel: "Zapytaj AI",
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Zapytaj AI o tę kartę',
-                            style: AppTypography.labelSm.copyWith(
-                              color: AppColors.accentForeground,
-                            ),
+                            "Zapytaj AI o tę kartę",
+                            style: AppTypography.labelSm.copyWith(color: AppColors.accentForeground),
                           ),
                         ],
                       ),

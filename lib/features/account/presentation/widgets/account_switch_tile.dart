@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
 
 class AccountSwitchTile extends StatelessWidget {
   const AccountSwitchTile({
@@ -26,9 +29,7 @@ class AccountSwitchTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 60),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        border: showDivider
-            ? Border(bottom: BorderSide(color: AppColors.divider))
-            : null,
+        border: showDivider ? Border(bottom: BorderSide(color: AppColors.divider)) : null,
       ),
       child: Row(
         children: [
@@ -43,7 +44,10 @@ class AccountSwitchTile extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           GestureDetector(
-            onTap: () => onChanged(!value),
+            onTap: () {
+              unawaited(HapticFeedback.selectionClick());
+              onChanged(!value);
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               width: 44,
@@ -64,7 +68,7 @@ class AccountSwitchTile extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
+                        color: AppColors.foreground.withValues(alpha: 0.15),
                         offset: const Offset(0, 1),
                         blurRadius: 2,
                       ),

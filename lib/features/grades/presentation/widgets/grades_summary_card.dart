@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/surface_card.dart';
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/surface_card.dart";
 
 class GradesSummaryCard extends StatelessWidget {
   const GradesSummaryCard({
@@ -34,12 +34,7 @@ class GradesSummaryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Średnia ważona',
-                    style: AppTypography.labelSm.copyWith(
-                      color: AppColors.mutedForeground,
-                    ),
-                  ),
+                  Text("Średnia ważona", style: AppTypography.labelSm.copyWith(color: AppColors.mutedForeground)),
                   const SizedBox(height: 2),
                   Text(
                     averageText,
@@ -57,7 +52,7 @@ class GradesSummaryCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    'ważona punktami ECTS\n$semestersCaption',
+                    "ważona punktami ECTS\n$semestersCaption",
                     textAlign: TextAlign.right,
                     style: AppTypography.captionRegular,
                   ),
@@ -69,17 +64,11 @@ class GradesSummaryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _StatTile(
-                  label: 'Punkty ECTS',
-                  value: ectsText,
-                ),
+                child: _StatTile(label: "Punkty ECTS", value: ectsText),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _StatTile(
-                  label: 'Przedmioty z oceną',
-                  value: gradedText,
-                ),
+                child: _StatTile(label: "Przedmioty z oceną", value: gradedText),
               ),
             ],
           ),
@@ -90,10 +79,7 @@ class GradesSummaryCard extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.label,
-    required this.value,
-  });
+  const _StatTile({required this.label, required this.value});
 
   final String label;
   final String value;

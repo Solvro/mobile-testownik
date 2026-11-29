@@ -1,0 +1,16 @@
+include: package:solvro_config/commitlint.yaml
+rules:
+  scope-enum:
+    - 2
+    - always
+    - - account
+      - app
+      - auth
+      - ci
+      - config
+      - core
+      - deps
+      - grades
+      - quizzes
+      - study
+      - sync

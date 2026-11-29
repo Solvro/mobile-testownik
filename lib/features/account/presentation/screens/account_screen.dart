@@ -1,16 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import "dart:async";
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radii.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/gradient_scaffold_background.dart';
-import '../../../../core/widgets/surface_card.dart';
-import '../../../auth/presentation/screens/login_screen.dart';
-import '../../data/account_mock_data.dart';
-import '../widgets/account_menu_tile.dart';
-import '../widgets/account_switch_tile.dart';
-import '../widgets/profile_card.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
+
+import "../../../../core/theme/app_colors.dart";
+import "../../../../core/theme/app_radii.dart";
+import "../../../../core/theme/app_typography.dart";
+import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../../../../core/widgets/surface_card.dart";
+import "../../../auth/presentation/screens/login_screen.dart";
+import "../../data/account_mock_data.dart";
+import "../widgets/account_menu_tile.dart";
+import "../widgets/account_switch_tile.dart";
+import "../widgets/profile_card.dart";
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -22,16 +25,11 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   // MOCK DATA
   late final Map<String, bool> _toggleValues = {
-    for (final toggle in AccountMockData.learningToggles)
-      toggle.key: toggle.initialValue,
+    for (final toggle in AccountMockData.learningToggles) toggle.key: toggle.initialValue,
   };
 
   void _logout(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
+    unawaited(Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const LoginScreen())));
   }
 
   @override
@@ -44,7 +42,7 @@ class _AccountScreenState extends State<AccountScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Konto', style: AppTypography.headingLg),
+              Text("Konto", style: AppTypography.headingLg),
               const SizedBox(height: 24),
               const ProfileCard(
                 // MOCK DATA
@@ -57,34 +55,21 @@ class _AccountScreenState extends State<AccountScreen> {
                 roleBadge: AccountMockData.roleBadge,
               ),
               const SizedBox(height: 24),
-              Text('Nauka', style: AppTypography.sectionTitle),
+              Text("Nauka", style: AppTypography.sectionTitle),
               const SizedBox(height: 10),
               SurfaceCard(
                 child: Column(
                   children: [
                     // MOCK DATA
-                    for (
-                      int i = 0;
-                      i < AccountMockData.learningToggles.length;
-                      i++
-                    )
+                    for (int i = 0; i < AccountMockData.learningToggles.length; i++)
                       AccountSwitchTile(
                         label: AccountMockData.learningToggles[i].label,
-                        description:
-                            AccountMockData.learningToggles[i].description,
-                        value:
-                            _toggleValues[AccountMockData
-                                .learningToggles[i]
-                                .key] ??
-                            false,
-                        showDivider:
-                            i < AccountMockData.learningToggles.length - 1,
+                        description: AccountMockData.learningToggles[i].description,
+                        value: _toggleValues[AccountMockData.learningToggles[i].key] ?? false,
+                        showDivider: i < AccountMockData.learningToggles.length - 1,
                         onChanged: (next) {
                           setState(() {
-                            _toggleValues[AccountMockData
-                                    .learningToggles[i]
-                                    .key] =
-                                next;
+                            _toggleValues[AccountMockData.learningToggles[i].key] = next;
                           });
                         },
                       ),
@@ -92,33 +77,29 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Aplikacja', style: AppTypography.sectionTitle),
+              Text("Aplikacja", style: AppTypography.sectionTitle),
               const SizedBox(height: 10),
               const SurfaceCard(
                 child: Column(
                   children: [
                     AccountMenuTile(
                       icon: LucideIcons.moon,
-                      label: 'Motyw',
+                      label: "Motyw",
                       // MOCK DATA
                       trailingValue: AccountMockData.currentThemeLabel,
                       showDivider: true,
                     ),
                     AccountMenuTile(
                       icon: LucideIcons.globe,
-                      label: 'Język',
+                      label: "Język",
                       // MOCK DATA
                       trailingValue: AccountMockData.currentLanguageLabel,
                       showDivider: true,
                     ),
-                    AccountMenuTile(
-                      icon: LucideIcons.shield,
-                      label: 'Regulamin i prywatność',
-                      showDivider: true,
-                    ),
+                    AccountMenuTile(icon: LucideIcons.shield, label: "Regulamin i prywatność", showDivider: true),
                     AccountMenuTile(
                       icon: LucideIcons.info,
-                      label: 'O aplikacji',
+                      label: "O aplikacji",
                       // MOCK DATA
                       trailingValue: AccountMockData.appVersionLabel,
                       showDivider: false,
@@ -128,7 +109,10 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 24),
               GestureDetector(
-                onTap: () => _logout(context),
+                onTap: () {
+                  unawaited(HapticFeedback.lightImpact());
+                  _logout(context);
+                },
                 child: Container(
                   height: 44,
                   decoration: BoxDecoration(
@@ -142,24 +126,16 @@ class _AccountScreenState extends State<AccountScreen> {
                         LucideIcons.logOut,
                         size: 18,
                         color: AppColors.destructive,
+                        semanticLabel: "Wyloguj się",
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'Wyloguj się',
-                        style: AppTypography.label.copyWith(
-                          color: AppColors.destructive,
-                        ),
-                      ),
+                      Text("Wyloguj się", style: AppTypography.label.copyWith(color: AppColors.destructive)),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
-                'Testownik by KN Solvro',
-                textAlign: TextAlign.center,
-                style: AppTypography.captionRegular,
-              ),
+              Text("Testownik by KN Solvro", textAlign: TextAlign.center, style: AppTypography.captionRegular),
             ],
           ),
         ),

@@ -1,13 +1,13 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:uuid/uuid.dart';
+import "package:freezed_annotation/freezed_annotation.dart";
+import "package:uuid/uuid.dart";
 
-part 'pending_answer.freezed.dart';
-part 'pending_answer.g.dart';
+part "pending_answer.freezed.dart";
+part "pending_answer.g.dart";
 
-@JsonEnum(valueField: 'jsonValue')
+@JsonEnum(valueField: "jsonValue")
 enum PendingAnswerStatus {
-  pending('pending'),
-  failed('failed');
+  pending("pending"),
+  failed("failed");
 
   const PendingAnswerStatus(this.jsonValue);
 
@@ -52,10 +52,7 @@ class PendingAnswer with _$PendingAnswer {
       quizVersion: quizVersion,
       questionId: questionId,
       selectedAnswers: selectedAnswers,
-      elapsedSeconds: elapsedSeconds.clamp(
-        minElapsedSeconds,
-        maxElapsedSeconds,
-      ),
+      elapsedSeconds: elapsedSeconds.clamp(minElapsedSeconds, maxElapsedSeconds),
       nextQuestion: nextQuestion,
       createdAt: createdAt,
     );
@@ -63,31 +60,31 @@ class PendingAnswer with _$PendingAnswer {
 
   factory PendingAnswer.fromJson(Object? value) {
     if (value is! Map<Object?, Object?>) {
-      throw const FormatException('Pending answer must be a JSON object.');
+      throw const FormatException("Pending answer must be a JSON object.");
     }
 
     final json = <String, Object?>{};
     for (final entry in value.entries) {
       if (entry.key is! String) {
-        throw const FormatException('Pending answer JSON key must be text.');
+        throw const FormatException("Pending answer JSON key must be text.");
       }
-      json[entry.key as String] = entry.value;
+      json[entry.key! as String] = entry.value;
     }
 
     const requiredKeys = [
-      'request_id',
-      'quiz_id',
-      'session_id',
-      'version',
-      'question_id',
-      'selected_answers',
-      'elapsed_seconds',
-      'created_at',
-      'status',
+      "request_id",
+      "quiz_id",
+      "session_id",
+      "version",
+      "question_id",
+      "selected_answers",
+      "elapsed_seconds",
+      "created_at",
+      "status",
     ];
     for (final key in requiredKeys) {
       if (json[key] == null) {
-        throw FormatException('Pending answer $key is required.');
+        throw FormatException("Pending answer $key is required.");
       }
     }
 
@@ -96,18 +93,18 @@ class PendingAnswer with _$PendingAnswer {
     } on FormatException {
       rethrow;
     } catch (error) {
-      throw FormatException('Invalid pending answer: ${error.runtimeType}.');
+      throw FormatException("Invalid pending answer: ${error.runtimeType}.");
     }
   }
 
-  static const int minElapsedSeconds = 0;
-  static const int maxElapsedSeconds = 3600;
+  static const minElapsedSeconds = 0;
+  static const maxElapsedSeconds = 3600;
 
-  static final RegExp _uuidV4 = RegExp(
-    r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  static final _uuidV4 = RegExp(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
     caseSensitive: false,
   );
-  static final Uuid _uuid = Uuid();
+  static const _uuid = Uuid();
 
   @override
   final String requestId;
@@ -116,7 +113,7 @@ class PendingAnswer with _$PendingAnswer {
   @override
   final String sessionId;
   @override
-  @JsonKey(name: 'version', fromJson: _readJsonInt)
+  @JsonKey(name: "version", fromJson: _readJsonInt)
   final int quizVersion;
   @override
   final String questionId;
@@ -144,50 +141,45 @@ class PendingAnswer with _$PendingAnswer {
 
   void _validate() {
     if (!_uuidV4.hasMatch(requestId)) {
-      throw const FormatException('Pending answer request_id must be UUID v4.');
+      throw const FormatException("Pending answer request_id must be UUID v4.");
     }
-    _requireNonEmpty(quizId, 'quiz_id');
-    _requireNonEmpty(sessionId, 'session_id');
-    _requireNonEmpty(questionId, 'question_id');
+    _requireNonEmpty(quizId, "quiz_id");
+    _requireNonEmpty(sessionId, "session_id");
+    _requireNonEmpty(questionId, "question_id");
     if (quizVersion < 0) {
-      throw const FormatException('Pending answer version cannot be negative.');
+      throw const FormatException("Pending answer version cannot be negative.");
     }
-    if (elapsedSeconds < minElapsedSeconds ||
-        elapsedSeconds > maxElapsedSeconds) {
-      throw const FormatException('Pending answer elapsed_seconds is invalid.');
+    if (elapsedSeconds < minElapsedSeconds || elapsedSeconds > maxElapsedSeconds) {
+      throw const FormatException("Pending answer elapsed_seconds is invalid.");
     }
     for (final answerId in selectedAnswers) {
-      _requireNonEmpty(answerId, 'selected_answers item');
+      _requireNonEmpty(answerId, "selected_answers item");
     }
     if (nextQuestion != null && nextQuestion!.isEmpty) {
-      throw const FormatException('Pending answer next_question is empty.');
+      throw const FormatException("Pending answer next_question is empty.");
     }
     switch (status) {
       case PendingAnswerStatus.pending:
         if (lastError != null) {
-          throw const FormatException(
-            'Pending answer cannot have last_error when pending.',
-          );
+          throw const FormatException("Pending answer cannot have last_error when pending.");
         }
       case PendingAnswerStatus.failed:
         if (lastError == null || lastError!.isEmpty) {
-          throw const FormatException(
-            'Failed answer must have a non-empty last_error.',
-          );
+          throw const FormatException("Failed answer must have a non-empty last_error.");
         }
     }
   }
 
   static void _requireNonEmpty(String value, String field) {
     if (value.isEmpty) {
-      throw FormatException('Pending answer $field cannot be empty.');
+      throw FormatException("Pending answer $field cannot be empty.");
     }
   }
 }
 
 int _readJsonInt(Object? value) {
   if (value is! int) {
-    throw const FormatException('Pending answer integer field is invalid.');
+    throw const FormatException("Pending answer integer field is invalid.");
   }
   return value;
 }

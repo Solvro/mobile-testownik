@@ -1,6 +1,6 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import "package:shared_preferences/shared_preferences.dart";
 
-import 'src/change_queue_base.dart';
+import "src/change_queue_base.dart";
 
 final class SharedPreferencesQueueStorage implements QueueStorage {
   const SharedPreferencesQueueStorage(this._preferences);
@@ -11,8 +11,7 @@ final class SharedPreferencesQueueStorage implements QueueStorage {
   Future<String?> read(String key) => _preferences.getString(key);
 
   @override
-  Future<void> write(String key, String value) =>
-      _preferences.setString(key, value);
+  Future<void> write(String key, String value) => _preferences.setString(key, value);
 
   @override
   Future<void> remove(String key) => _preferences.remove(key);
@@ -22,13 +21,6 @@ final class SharedPreferencesQueueStorage implements QueueStorage {
 }
 
 final class SharedPreferencesChangeQueue extends ChangeQueueBase {
-  SharedPreferencesChangeQueue({
-    required super.userId,
-    SharedPreferencesAsync? preferences,
-    super.onCorruptData,
-  }) : super(
-         storage: SharedPreferencesQueueStorage(
-           preferences ?? SharedPreferencesAsync(),
-         ),
-       );
+  SharedPreferencesChangeQueue({required super.userId, SharedPreferencesAsync? preferences, super.onCorruptData})
+    : super(storage: SharedPreferencesQueueStorage(preferences ?? SharedPreferencesAsync()));
 }

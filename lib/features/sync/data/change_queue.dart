@@ -1,7 +1,10 @@
-import 'models/pending_answer.dart';
+import "package:flutter/foundation.dart";
 
-export 'models/pending_answer.dart';
+import "models/pending_answer.dart";
 
+export "models/pending_answer.dart";
+
+@immutable
 final class QueueCounts {
   const QueueCounts({required this.pending, required this.failed});
 
@@ -12,23 +15,18 @@ final class QueueCounts {
 
   @override
   bool operator ==(Object other) {
-    return other is QueueCounts &&
-        other.pending == pending &&
-        other.failed == failed;
+    return other is QueueCounts && other.pending == pending && other.failed == failed;
   }
 
   @override
   int get hashCode => Object.hash(pending, failed);
 
   @override
-  String toString() => 'QueueCounts(pending: $pending, failed: $failed)';
+  String toString() => "QueueCounts(pending: $pending, failed: $failed)";
 }
 
 final class QueueCorruptionReport {
-  const QueueCorruptionReport({
-    required this.backupKey,
-    required this.errorType,
-  });
+  const QueueCorruptionReport({required this.backupKey, required this.errorType});
 
   final String backupKey;
   final String errorType;
@@ -42,17 +40,18 @@ sealed class ChangeQueueException implements Exception {
   final String message;
 
   @override
-  String toString() => '$runtimeType: $message';
+  String toString() => switch (this) {
+    DuplicateQueueEntryException() => "DuplicateQueueEntryException: $message",
+    QuizSyncBlockedException() => "QuizSyncBlockedException: $message",
+  };
 }
 
 final class DuplicateQueueEntryException extends ChangeQueueException {
-  const DuplicateQueueEntryException(String requestId)
-    : super('Queue entry $requestId is already queued.');
+  const DuplicateQueueEntryException(String requestId) : super("Queue entry $requestId is already queued.");
 }
 
 final class QuizSyncBlockedException extends ChangeQueueException {
-  const QuizSyncBlockedException(String quizId)
-    : super('Quiz $quizId is blocked by a previous sync error.');
+  const QuizSyncBlockedException(String quizId) : super("Quiz $quizId is blocked by a previous sync error.");
 }
 
 abstract interface class ChangeQueue {

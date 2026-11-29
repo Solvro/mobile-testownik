@@ -1,8 +1,7 @@
-import 'src/change_queue_base.dart';
+import "src/change_queue_base.dart";
 
 final class InMemoryQueueStorage implements QueueStorage {
-  InMemoryQueueStorage([Map<String, String>? values])
-    : _values = values ?? <String, String>{};
+  InMemoryQueueStorage([Map<String, String>? values]) : _values = values ?? <String, String>{};
 
   final Map<String, String> _values;
 
@@ -24,9 +23,6 @@ final class InMemoryQueueStorage implements QueueStorage {
 }
 
 final class InMemoryChangeQueue extends ChangeQueueBase {
-  InMemoryChangeQueue({
-    required super.userId,
-    Map<String, String>? values,
-    super.onCorruptData,
-  }) : super(storage: InMemoryQueueStorage(values));
+  InMemoryChangeQueue({required super.userId, Map<String, String>? values, super.onCorruptData})
+    : super(storage: InMemoryQueueStorage(values));
 }

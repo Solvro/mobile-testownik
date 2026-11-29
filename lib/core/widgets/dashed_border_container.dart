@@ -1,9 +1,9 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
-import '../theme/app_colors.dart';
-import '../theme/app_radii.dart';
+import "../theme/app_colors.dart";
+import "../theme/app_radii.dart";
 
 class DashedBorderContainer extends StatelessWidget {
   const DashedBorderContainer({
@@ -35,10 +35,7 @@ class DashedBorderContainer extends StatelessWidget {
         dashWidth: dashWidth,
         dashGap: dashGap,
       ),
-      child: Padding(
-        padding: padding ?? EdgeInsets.zero,
-        child: child,
-      ),
+      child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
     );
   }
 }
@@ -65,12 +62,7 @@ class _DashedBorderPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke;
 
-    final rect = Rect.fromLTWH(
-      strokeWidth / 2,
-      strokeWidth / 2,
-      size.width - strokeWidth,
-      size.height - strokeWidth,
-    );
+    final rect = Rect.fromLTWH(strokeWidth / 2, strokeWidth / 2, size.width - strokeWidth, size.height - strokeWidth);
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius));
     final path = Path()..addRRect(rrect);
 
