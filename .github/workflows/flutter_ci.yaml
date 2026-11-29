@@ -36,6 +36,9 @@ jobs:
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      - name: Generate code
+        run: dart run build_runner build
+
       - name: Check available Dart fixes (warning only)
         run: |
           OUTPUT=$(dart fix --dry-run 2>&1) || true
