@@ -22,6 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Verify encrypted environment files
+        run: ./scripts/check_encrypted_env.sh --all
+
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"

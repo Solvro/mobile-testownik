@@ -62,3 +62,11 @@ key.properties
 *.pem
 *service-account*.json
 *service_account*.json
+
+# Environment variables
+.env
+.env.*
+!.env.example.json
+!*.enc.json
+age.key
+*.agekey

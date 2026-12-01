@@ -19,6 +19,100 @@ For continuous regeneration during development:
 dart run build_runner watch
 ```
 
+### Encrypted Environment Files (SOPS + `age`)
+
+Shared build-time environment files (`.env.staging.enc.json`, `.env.prod.enc.json`) are committed **encrypted** with [SOPS](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age). Plaintext `.env.json` files are gitignored and never committed.
+
+#### 1. Install `sops` and `age`
+
+**macOS (Homebrew):**
+
+```sh
+brew install sops age
+```
+
+**Linux:**
+
+```sh
+# Arch Linux
+sudo pacman -S sops age
+
+# Debian / Ubuntu (install age via apt, and sops from GitHub Releases or Homebrew)
+sudo apt install age
+```
+
+**Windows (Winget):**
+
+```powershell
+winget install --id SecretsOPerationS.SOPS -e
+winget install --id FiloSottile.age -e
+```
+
+**Windows (Scoop):**
+
+```powershell
+scoop bucket add extras
+scoop install sops age
+```
+
+Pre-built binaries and `.deb`/`.rpm` packages are also available directly from [getsops/sops Releases](https://github.com/getsops/sops/releases) and [FiloSottile/age Releases](https://github.com/FiloSottile/age/releases).
+
+#### 2. Configure your `age` private key
+
+SOPS looks for `keys.txt` in your OS user config directory by default (unless `SOPS_AGE_KEY_FILE` is set):
+
+- **macOS:** `~/Library/Application Support/sops/age/keys.txt`
+- **Linux:** `~/.config/sops/age/keys.txt`
+- **Windows:** `%AppData%\sops\age\keys.txt`
+
+Create the directory first (`age-keygen` does not create parent folders), then paste the team `AGE-SECRET-KEY-...` private key:
+
+```sh
+# macOS
+mkdir -p "$HOME/Library/Application Support/sops/age"
+# Paste AGE-SECRET-KEY-... into "$HOME/Library/Application Support/sops/age/keys.txt"
+chmod 600 "$HOME/Library/Application Support/sops/age/keys.txt"
+
+# Linux
+mkdir -p ~/.config/sops/age
+# Paste AGE-SECRET-KEY-... into ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
+```
+Alternatively, store the file anywhere (e.g. `~/.config/sops/age/keys.txt`) and export `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt` in your shell profile.
+
+#### 3. Daily usage
+
+Decrypt an environment file locally and run Flutter with it:
+
+```sh
+sops --decrypt .env.dev.enc.json > .env.json
+flutter run --dart-define-from-file=.env.json
+```
+
+Create a new encrypted environment file (starts from `.env.example.json`):
+
+```sh
+cp .env.example.json .env.dev.enc.json
+# Edit values, then encrypt in place:
+sops --encrypt --in-place .env.dev.enc.json
+```
+
+Edit an existing encrypted environment file (decrypts to a temporary file in `$EDITOR` and re-encrypts automatically on save):
+
+```sh
+sops .env.dev.enc.json
+```
+
+#### 4. Pre-commit & CI protection
+
+Before every commit, `.husky/pre-commit` runs `scripts/check_encrypted_env.sh --staged` (and CI runs `--all` on every PR) to verify that:
+
+If git hooks aren't active in your clone yet, enable them with:
+
+```sh
+git config core.hooksPath .husky
+```
+
 ### Flutter Resources
 
 A few resources to get you started if this is your first Flutter project:
