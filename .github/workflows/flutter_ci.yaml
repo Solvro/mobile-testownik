@@ -64,5 +64,8 @@ jobs:
       - name: Analyze project source (Dart & plugins)
         run: dart analyze --fatal-infos
 
+      - name: Install ObjectBox library
+        run: bash <(curl -s https://raw.githubusercontent.com/objectbox/objectbox-dart/main/install.sh)
+
       - name: Flutter tests
         run: flutter test

@@ -12,7 +12,7 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = Directory.systemTemp.createTempSync("testownik_test_");
+    tempDir = Directory.systemTemp.createTempSync("testownik_test");
     db = await ObjectBoxStore.create(customDirectory: tempDir.path);
   });
 
