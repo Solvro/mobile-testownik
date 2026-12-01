@@ -65,3 +65,11 @@ key.properties
 
 # FVM Version Cache
 .fvm/
+
+# Environment variables
+.env
+.env.*
+!.env.example.json
+!*.enc.json
+age.key
+*.agekey
