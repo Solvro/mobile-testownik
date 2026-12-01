@@ -38,7 +38,7 @@ flutter run
 flutter run --dart-define=DEV_ACCESS_TOKEN=<your_token>
 
 # production API
-flutter run --dart-define=API_BASE_URL=https://testownik.solvro.pl/api
+flutter run --dart-define=API_BASE_URL=<api_endpoint>
 ```
 
 On the Android emulator `localhost` points to the emulator itself, so use
