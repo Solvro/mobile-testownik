@@ -8,7 +8,7 @@ on:
       - "lib/**"
       - "android/**"
       - "assets/**"
-      - ".env.staging.enc.json"
+      - ".env.dev.enc.json"
   workflow_dispatch:
 
 permissions:
@@ -85,15 +85,15 @@ jobs:
           SOPS_VERSION: "v3.13.3"
           SOPS_SHA256: "e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b"
         run: |
-          if [ -f ".env.staging.enc.json" ] && [ -n "${SOPS_AGE_KEY:-}" ]; then
+          if [ -f ".env.dev.enc.json" ] && [ -n "${SOPS_AGE_KEY:-}" ]; then
             curl -fsSL "https://github.com/getsops/sops/releases/download/${SOPS_VERSION}/sops-${SOPS_VERSION}.linux.amd64" -o /tmp/sops
             printf '%s  %s\n' "$SOPS_SHA256" "/tmp/sops" | sha256sum -c -
             chmod +x /tmp/sops
-            /tmp/sops --decrypt .env.staging.enc.json > .env.json
+            /tmp/sops --decrypt .env.dev.enc.json > .env.json
             jq empty .env.json
             echo "has_env=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::.env.staging.enc.json or SOPS_AGE_KEY is not available — building with default dart-define values."
+            echo "::warning::.env.dev.enc.json or SOPS_AGE_KEY is not available — building with default dart-define values."
             echo "has_env=false" >> "$GITHUB_OUTPUT"
           fi
 

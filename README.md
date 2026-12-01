@@ -21,7 +21,7 @@ dart run build_runner watch
 
 ### Encrypted Environment Files (SOPS + `age`)
 
-Shared build-time environment files (`.env.staging.enc.json`, `.env.prod.enc.json`) are committed **encrypted** with [SOPS](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age). Plaintext `.env.json` files are gitignored and never committed.
+Shared build-time environment files (`.env.dev.enc.json`, `.env.prod.enc.json`) are committed **encrypted** with [SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age). Plaintext `.env.json` files are gitignored and never committed.
 
 #### 1. Install `sops` and `age`
 
@@ -105,7 +105,7 @@ sops .env.dev.enc.json
 
 #### 4. Pre-commit & CI protection
 
-Before every commit, `.husky/pre-commit` runs `scripts/check_encrypted_env.sh --staged` (and CI runs `--all` on every PR) to verify that:
+Before every commit, `.husky/pre-commit` runs `scripts/check_encrypted_env.sh --staged` (and CI runs `--all` on every PR) to block plaintext `.env` files, `age` private keys, and unencrypted values in `*.enc.json`.
 
 If git hooks aren't active in your clone yet, enable them with:
 
