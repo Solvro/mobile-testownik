@@ -63,6 +63,9 @@ key.properties
 *service-account*.json
 *service_account*.json
 
+# FVM Version Cache
+.fvm/
+
 # Environment variables
 .env
 .env.*

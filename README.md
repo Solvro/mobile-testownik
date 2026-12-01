@@ -19,6 +19,37 @@ For continuous regeneration during development:
 dart run build_runner watch
 ```
 
+### API configuration
+
+The API base URL and a temporary developer token are passed at build time with
+`--dart-define-from-file` (recommended, using a local `.env.json` decrypted via
+SOPS below) or individual `--dart-define` flags. Values are compiled into the
+app, so after changing them rebuild and restart the app (hot reload and hot
+restart are not enough).
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `API_BASE_URL` | API address including `/api` | `http://localhost:8765/api` |
+| `DEV_ACCESS_TOKEN` | temporary developer token, removed once login lands | none (no `Authorization` header is sent) |
+
+```sh
+# local API (uses defaults)
+flutter run
+
+# using decrypted .env.json (see SOPS section below)
+flutter run --dart-define-from-file=.env.json
+
+# decrypted .env.json with a local developer token override
+flutter run --dart-define-from-file=.env.json --dart-define=DEV_ACCESS_TOKEN=<your_token>
+
+# overriding API_BASE_URL directly without a file
+flutter run --dart-define=API_BASE_URL=<api_endpoint>
+```
+
+On the Android emulator `localhost` points to the emulator itself, so use
+`--dart-define=API_BASE_URL=http://10.0.2.2:8765/api` to reach the API on your
+computer. Never commit `.env.json` or a real token.
+
 ### Encrypted Environment Files (SOPS + `age`)
 
 Shared build-time environment files (`.env.dev.enc.json`, `.env.prod.enc.json`) are committed **encrypted** with [SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age). Plaintext `.env.json` files are gitignored and never committed.
@@ -78,6 +109,7 @@ mkdir -p ~/.config/sops/age
 # Paste AGE-SECRET-KEY-... into ~/.config/sops/age/keys.txt
 chmod 600 ~/.config/sops/age/keys.txt
 ```
+
 Alternatively, store the file anywhere (e.g. `~/.config/sops/age/keys.txt`) and export `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt` in your shell profile.
 
 #### 3. Daily usage
