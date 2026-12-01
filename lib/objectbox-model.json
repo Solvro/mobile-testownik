@@ -1,0 +1,259 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:6457466558419320763",
+      "lastPropertyId": "8:8106595050289049150",
+      "name": "FolderEntity",
+      "properties": [
+        {
+          "id": "1:4145040588466246127",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8181995119596188159",
+          "name": "localId",
+          "indexId": "1:7671476803850320020",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:3259805290511894678",
+          "name": "serverId",
+          "indexId": "2:2582415416732985603",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "4:1060493553649231985",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "5:5370980876730737087",
+          "name": "parentLocalId",
+          "indexId": "3:2561873596791999072",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "6:1615479280598564490",
+          "name": "folderType",
+          "type": 9
+        },
+        {
+          "id": "7:6807629836347671652",
+          "name": "createdAt",
+          "type": 10
+        },
+        {
+          "id": "8:8106595050289049150",
+          "name": "syncStatus",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:3265216991374704993",
+      "lastPropertyId": "8:372401147342529542",
+      "name": "AnswerEntity",
+      "properties": [
+        {
+          "id": "1:352156337295930074",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:2568293762836919155",
+          "name": "serverId",
+          "indexId": "4:2021235200217377005",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:1775269357009723011",
+          "name": "order",
+          "type": 6
+        },
+        {
+          "id": "4:1823018346562536811",
+          "name": "text",
+          "type": 9
+        },
+        {
+          "id": "5:5187504010881787819",
+          "name": "imageUrl",
+          "type": 9
+        },
+        {
+          "id": "6:2657052135261053793",
+          "name": "localImagePath",
+          "type": 9
+        },
+        {
+          "id": "7:5811195374803876951",
+          "name": "isCorrect",
+          "type": 1
+        },
+        {
+          "id": "8:372401147342529542",
+          "name": "questionId",
+          "indexId": "5:4732508103511074186",
+          "type": 11,
+          "flags": 520,
+          "relationTarget": "QuestionEntity"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "3:59161925234904316",
+      "lastPropertyId": "10:6332327399757795090",
+      "name": "QuestionEntity",
+      "properties": [
+        {
+          "id": "1:5579361479680093486",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:5809176850756976051",
+          "name": "serverId",
+          "indexId": "6:4190147997991176966",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:4969534961847284308",
+          "name": "order",
+          "type": 6
+        },
+        {
+          "id": "4:4734329967644602219",
+          "name": "text",
+          "type": 9
+        },
+        {
+          "id": "5:5824553654031281858",
+          "name": "imageUrl",
+          "type": 9
+        },
+        {
+          "id": "6:8529791202010706504",
+          "name": "localImagePath",
+          "type": 9
+        },
+        {
+          "id": "7:1430995650902738215",
+          "name": "explanation",
+          "type": 9
+        },
+        {
+          "id": "8:990795010361278244",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "9:1952467685150318731",
+          "name": "isMarkdownEnabled",
+          "type": 1
+        },
+        {
+          "id": "10:6332327399757795090",
+          "name": "quizId",
+          "indexId": "7:9192803809651897278",
+          "type": 11,
+          "flags": 520,
+          "relationTarget": "QuizEntity"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "4:4660798197786697683",
+      "lastPropertyId": "11:6696419416892416436",
+      "name": "QuizEntity",
+      "properties": [
+        {
+          "id": "1:2825392697081797569",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:2952551715181348712",
+          "name": "serverId",
+          "indexId": "8:5778311184378394016",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:4649120681137477221",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "4:3494908503833139007",
+          "name": "description",
+          "type": 9
+        },
+        {
+          "id": "5:3092581348649526175",
+          "name": "creatorName",
+          "type": 9
+        },
+        {
+          "id": "6:1720236914591257008",
+          "name": "folderLocalId",
+          "indexId": "9:514234959692445959",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "7:4991699735511555398",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "8:5456061721328129112",
+          "name": "downloadedVersion",
+          "type": 6
+        },
+        {
+          "id": "9:4771955933876245964",
+          "name": "isDownloaded",
+          "type": 1
+        },
+        {
+          "id": "10:4550866293914587252",
+          "name": "updatedAt",
+          "type": 10
+        },
+        {
+          "id": "11:6696419416892416436",
+          "name": "lastSyncedAt",
+          "type": 10
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "4:4660798197786697683",
+  "lastIndexId": "9:514234959692445959",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}
