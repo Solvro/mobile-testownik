@@ -17,6 +17,22 @@ class QuizEntity {
   int? downloadedVersion;
   bool isDownloaded;
   @Property(type: PropertyType.date)
+  DateTime? archivedAt;
+  @Property(type: PropertyType.date)
+  DateTime? deletedAt;
+  @Property(type: PropertyType.date)
+  DateTime? lastUsedAt;
+  bool canEdit;
+  bool isAnonymous;
+  int? questionCount;
+  double? averageRating;
+  int? reviewCount;
+  int? userRating;
+  @Property(type: PropertyType.date)
+  DateTime? downloadedAt;
+  @Property(type: PropertyType.date)
+  DateTime? lastStudiedAt;
+  @Property(type: PropertyType.date)
   DateTime? updatedAt;
   @Property(type: PropertyType.date)
   DateTime? lastSyncedAt;
@@ -31,8 +47,19 @@ class QuizEntity {
     required this.version,
     this.downloadedVersion,
     this.isDownloaded = false,
-    this.lastSyncedAt,
+    this.archivedAt,
+    this.deletedAt,
+    this.lastUsedAt,
+    this.canEdit = false,
+    this.isAnonymous = false,
+    this.questionCount,
+    this.averageRating,
+    this.reviewCount,
+    this.userRating,
+    this.downloadedAt,
+    this.lastStudiedAt,
     this.updatedAt,
+    this.lastSyncedAt,
   });
 
   @Backlink("quiz")

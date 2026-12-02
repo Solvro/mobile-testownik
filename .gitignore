@@ -65,6 +65,7 @@ key.properties
 
 # Databases package files
 objectbox.dll
+download/
 # FVM Version Cache
 .fvm/
 

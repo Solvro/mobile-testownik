@@ -64,8 +64,15 @@ jobs:
       - name: Analyze project source (Dart & plugins)
         run: dart analyze --fatal-infos
 
-      - name: Install ObjectBox library
-        run: bash <(curl -s https://raw.githubusercontent.com/objectbox/objectbox-dart/main/install.sh)
+      - name: Install ObjectBox library (pinned 6.0.0-rc)
+        run: |
+          curl -fsSL -o objectbox-linux-x64.tar.gz \
+            https://github.com/objectbox/objectbox-c/releases/download/v6.0.0-rc/objectbox-linux-x64.tar.gz
+          echo "31182a4a944b5b147cf952565e104642c28b16a27f98ccd78d9dae0d37d19902  objectbox-linux-x64.tar.gz" | sha256sum -c -
+          tar -xzf objectbox-linux-x64.tar.gz
+          sudo cp lib/libobjectbox.so /usr/local/lib/
+          sudo ldconfig
+          rm -rf objectbox-linux-x64.tar.gz lib/ include/
 
       - name: Flutter tests
         run: flutter test

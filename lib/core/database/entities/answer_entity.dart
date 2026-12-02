@@ -10,6 +10,9 @@ class AnswerEntity {
   String serverId;
   int order;
   String text;
+
+  /// Stores the API's resolved image URI (covering both external `image_url`
+  /// and `/api/upload/` images), not raw `image_url` alone.
   String? imageUrl;
   String? localImagePath;
   bool isCorrect;

@@ -7,11 +7,13 @@ class FolderEntity {
 
   @Unique()
   String localId;
-  @Index()
+  @Unique()
   String? serverId;
   String name;
   @Index()
   String? parentLocalId;
+  @Index()
+  String? parentServerId;
   String folderType;
   @Property(type: PropertyType.date)
   DateTime createdAt;
@@ -23,6 +25,7 @@ class FolderEntity {
     this.serverId,
     required this.name,
     this.parentLocalId,
+    this.parentServerId,
     this.folderType = "regular",
     required this.createdAt,
     required this.syncStatus,

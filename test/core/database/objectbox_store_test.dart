@@ -1,4 +1,5 @@
 import "dart:io";
+
 import "package:flutter_test/flutter_test.dart";
 import "package:mobile_testownik/core/database/entities/answer_entity.dart";
 import "package:mobile_testownik/core/database/entities/folder_entity.dart";
@@ -12,8 +13,8 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = Directory.systemTemp.createTempSync("testownik_test");
-    db = await ObjectBoxStore.create(customDirectory: tempDir.path);
+    tempDir = Directory.systemTemp.createTempSync("testownik_test_");
+    db = await ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path);
   });
 
   tearDown(() {
@@ -21,17 +22,18 @@ void main() {
     tempDir.deleteSync(recursive: true);
   });
 
-  test("saved folder will survive after db restart", () async {
+  test("saved folder survives after db restart", () async {
     final folderEntity = FolderEntity(
       localId: "local-uuid-123",
       name: "Math",
       createdAt: DateTime(2026, 11, 6),
       syncStatus: 2,
     );
-    db?.folders.put(folderEntity);
-    db?.close();
-    db = await ObjectBoxStore.create(customDirectory: tempDir.path);
-    final List<FolderEntity> savedFolders = db!.folders.getAll();
+    db!.folders.put(folderEntity);
+    db!.close();
+
+    db = await ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path);
+    final savedFolders = db!.folders.getAll();
 
     expect(savedFolders.length, 1);
     expect(savedFolders.first.name, "Math");
@@ -44,47 +46,67 @@ void main() {
       serverId: "server-question-id-0001",
       order: 0,
       text: "How many digits are in the number 1234",
-      type: "normal",
+      type: "single_choice",
     );
-    final answer = AnswerEntity(serverId: "server-answer-id-0001", order: 0, text: "1", isCorrect: false);
-    final answer2 = AnswerEntity(serverId: "server-answer-id-0002", order: 1, text: "2", isCorrect: false);
-    final answer3 = AnswerEntity(serverId: "server-answer-id-0003", order: 2, text: "3", isCorrect: false);
-    final answer4 = AnswerEntity(serverId: "server-answer-id-0004", order: 3, text: "4", isCorrect: true);
+    final answers = [
+      AnswerEntity(serverId: "server-answer-id-0001", order: 0, text: "1", isCorrect: false),
+      AnswerEntity(serverId: "server-answer-id-0002", order: 1, text: "2", isCorrect: false),
+      AnswerEntity(serverId: "server-answer-id-0003", order: 2, text: "3", isCorrect: false),
+      AnswerEntity(serverId: "server-answer-id-0004", order: 3, text: "4", isCorrect: true),
+    ];
 
-    question.answers.add(answer);
-    question.answers.add(answer2);
-    question.answers.add(answer3);
-    question.answers.add(answer4);
-
+    question.answers.addAll(answers);
     quiz.questions.add(question);
 
     final quizId = db!.quizzes.put(quiz);
+    db!.close();
 
-    db?.close();
-    db = await ObjectBoxStore.create(customDirectory: tempDir.path);
-
+    db = await ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path);
     final savedQuiz = db!.quizzes.get(quizId);
 
     expect(savedQuiz, isNotNull);
     expect(savedQuiz!.questions.length, 1);
-    expect(savedQuiz.questions.first.answers.length, 4);
-    expect(savedQuiz.questions.first.answers.last.isCorrect, true);
-  });
-  test("throws UniqueViolationException when saving folder with duplicate localId", () {
-    final sameNameFolder = FolderEntity(
-      localId: "local-uuid-123",
-      name: "English",
-      createdAt: DateTime.now(),
-      syncStatus: 0,
-    );
-    final sameNameFolder1 = FolderEntity(
-      localId: "local-uuid-123",
-      name: "Polish",
-      createdAt: DateTime.now(),
-      syncStatus: 0,
-    );
 
-    db!.folders.put(sameNameFolder);
-    expect(() => db!.folders.put(sameNameFolder1), throwsA(isA<UniqueViolationException>()));
+    final savedAnswers = savedQuiz.questions.first.answers;
+    expect(savedAnswers.length, 4);
+
+    final correctAnswer = savedAnswers.singleWhere((a) => a.order == 3);
+    expect(correctAnswer.isCorrect, true);
+    expect(correctAnswer.text, "4");
+  });
+
+  test("throws UniqueViolationException when saving folder with duplicate localId", () {
+    final folder1 = FolderEntity(localId: "local-uuid-123", name: "English", createdAt: DateTime.now(), syncStatus: 0);
+    final folder2 = FolderEntity(localId: "local-uuid-123", name: "Polish", createdAt: DateTime.now(), syncStatus: 0);
+
+    db!.folders.put(folder1);
+    expect(() => db!.folders.put(folder2), throwsA(isA<UniqueViolationException>()));
+  });
+
+  test("isolates data per userId and preserves it across reopening", () async {
+    db!.folders.put(
+      FolderEntity(localId: "folder-a", name: "User A Folder", createdAt: DateTime(2026, 11, 6), syncStatus: 0),
+    );
+    db!.quizzes.put(QuizEntity(serverId: "shared-quiz-1", title: "Shared Quiz", version: 1));
+    db!.close();
+
+    db = await ObjectBoxStore.create(userId: "user-b", customDirectory: tempDir.path);
+    expect(db!.folders.getAll(), isEmpty);
+    expect(db!.quizzes.getAll(), isEmpty);
+
+    db!.quizzes.put(QuizEntity(serverId: "shared-quiz-1", title: "Shared Quiz", version: 1));
+    expect(db!.quizzes.getAll().length, 1);
+    db!.close();
+
+    db = await ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path);
+    final userAFolders = db!.folders.getAll();
+    expect(userAFolders.length, 1);
+    expect(userAFolders.first.name, "User A Folder");
+  });
+
+  test("throws ArgumentError for empty or path-unsafe userId", () async {
+    await expectLater(ObjectBoxStore.create(userId: "", customDirectory: tempDir.path), throwsArgumentError);
+    await expectLater(ObjectBoxStore.create(userId: "../escape", customDirectory: tempDir.path), throwsArgumentError);
+    await expectLater(ObjectBoxStore.create(userId: "user/a", customDirectory: tempDir.path), throwsArgumentError);
   });
 }
