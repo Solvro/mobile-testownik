@@ -63,6 +63,9 @@ key.properties
 *service-account*.json
 *service_account*.json
 
+# Databases package files
+objectbox.dll
+download/
 # FVM Version Cache
 .fvm/
 
