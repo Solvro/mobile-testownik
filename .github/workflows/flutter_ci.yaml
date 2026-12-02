@@ -66,13 +66,14 @@ jobs:
 
       - name: Install ObjectBox library (pinned 6.0.0-rc)
         run: |
-          curl -fsSL -o objectbox-linux-x64.tar.gz \
+          mkdir -p /tmp/objectbox
+          curl -fsSL -o /tmp/objectbox/objectbox-linux-x64.tar.gz \
             https://github.com/objectbox/objectbox-c/releases/download/v6.0.0-rc/objectbox-linux-x64.tar.gz
-          echo "31182a4a944b5b147cf952565e104642c28b16a27f98ccd78d9dae0d37d19902  objectbox-linux-x64.tar.gz" | sha256sum -c -
-          tar -xzf objectbox-linux-x64.tar.gz
-          sudo cp lib/libobjectbox.so /usr/local/lib/
+          echo "31182a4a944b5b147cf952565e104642c28b16a27f98ccd78d9dae0d37d19902  /tmp/objectbox/objectbox-linux-x64.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/objectbox/objectbox-linux-x64.tar.gz -C /tmp/objectbox
+          sudo cp /tmp/objectbox/lib/libobjectbox.so /usr/local/lib/
           sudo ldconfig
-          rm -rf objectbox-linux-x64.tar.gz lib/ include/
+          rm -rf /tmp/objectbox
 
       - name: Flutter tests
         run: flutter test
