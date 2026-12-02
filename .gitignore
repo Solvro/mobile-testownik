@@ -62,3 +62,14 @@ key.properties
 *.pem
 *service-account*.json
 *service_account*.json
+
+# FVM Version Cache
+.fvm/
+
+# Environment variables
+.env
+.env.*
+!.env.example.json
+!*.enc.json
+age.key
+*.agekey
