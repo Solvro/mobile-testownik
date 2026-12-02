@@ -33,7 +33,7 @@ class PendingAuth {
       }
 
       return PendingAuth(verifier: verifier, state: state, createdAt: DateTime.parse(createdAt), revision: revision);
-    } catch (_) {
+    } on Exception {
       return null;
     }
   }
@@ -122,7 +122,7 @@ class PendingAuthStore {
     Uri? initial;
     try {
       initial = await _appLinks.getInitialLink();
-    } catch (_) {
+    } on Exception {
       initial = null;
     }
 
