@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
+./scripts/check_encrypted_env.sh --staged
+
 if command -v dart >/dev/null 2>&1; then
   dart run lint_staged
 elif command -v fvm >/dev/null 2>&1; then

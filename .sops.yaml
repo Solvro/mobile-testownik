@@ -1,0 +1,3 @@
+creation_rules:
+  - path_regex: \.enc\.json$
+    age: age1fkcxv8ss8usajuljew9hmjq8ynshxljmkrqjd225jq7e2tjt59lqgvhyxj
