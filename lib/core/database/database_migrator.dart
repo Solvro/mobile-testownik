@@ -1,0 +1,51 @@
+import "../../objectbox.g.dart";
+import "database_corruption.dart";
+import "entities/database_meta_entity.dart";
+import "entities/folder_entity.dart";
+
+class DatabaseMigrator {
+  static const currentSchemaVersion = 2;
+  static const schemaMetaKey = "schema_meta";
+
+  static void migrate(Store store, {DatabaseCorruptionReporter? onCorruptData}) {
+    final metaBox = store.box<DatabaseMetaEntity>();
+    final query = metaBox.query(DatabaseMetaEntity_.key.equals(schemaMetaKey)).build();
+    final DatabaseMetaEntity? meta;
+    try {
+      meta = query.findFirst();
+    } finally {
+      query.close();
+    }
+    if (meta == null) {
+      metaBox.put(DatabaseMetaEntity(schemaVersion: currentSchemaVersion));
+      return;
+    }
+    if (meta.schemaVersion == currentSchemaVersion) return;
+    if (meta.schemaVersion < 1 || meta.schemaVersion > currentSchemaVersion) {
+      onCorruptData?.call(
+        DatabaseCorruptionReport(
+          entityType: "DatabaseMetaEntity",
+          recordId: meta.key,
+          errorType: "invalid_schema_version_${meta.schemaVersion}",
+        ),
+      );
+      return;
+    }
+    store.runInTransaction(TxMode.write, () {
+      final folderBox = store.box<FolderEntity>();
+      final folders = folderBox.getAll();
+      final List<FolderEntity> updatedFolders = [];
+      for (final folder in folders) {
+        if (folder.folderType.trim().isEmpty) {
+          folder.folderType = "regular";
+          updatedFolders.add(folder);
+        }
+      }
+      if (updatedFolders.isNotEmpty) {
+        folderBox.putMany(updatedFolders);
+      }
+      meta?.schemaVersion = currentSchemaVersion;
+      metaBox.put(meta!);
+    });
+  }
+}
