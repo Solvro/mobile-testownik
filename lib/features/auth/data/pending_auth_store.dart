@@ -21,18 +21,18 @@ class PendingAuth {
 
   static PendingAuth? tryFromJsonString(String? raw) {
     if (raw == null || raw.isEmpty) return null;
-      final map = jsonDecode(raw);
-      if(map is! Map<String, dynamic>) return null;
-      final verifier = map["verifier"];
-      final state = map["state"];
-      final createdAt = map["createdAt"];
-      final revision = map["revision"];
+    final map = jsonDecode(raw);
+    if (map is! Map<String, dynamic>) return null;
+    final verifier = map["verifier"];
+    final state = map["state"];
+    final createdAt = map["createdAt"];
+    final revision = map["revision"];
 
-      if (verifier is! String || state is! String || createdAt is! String || revision is! int) {
-        return null;
-      }
+    if (verifier is! String || state is! String || createdAt is! String || revision is! int) {
+      return null;
+    }
 
-      return PendingAuth(verifier: verifier, state: state, createdAt: DateTime.parse(createdAt), revision: revision);
+    return PendingAuth(verifier: verifier, state: state, createdAt: DateTime.parse(createdAt), revision: revision);
   }
 
   @override

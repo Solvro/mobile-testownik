@@ -13,13 +13,9 @@ class PkcePair {
 }
 
 abstract final class PkceGenerator {
-
   static PkcePair generatePkce({int byteLength = 32, Random? random}) {
     final verifier = _randomBase64Url(byteLength, random);
-    return PkcePair(
-      codeVerifier: verifier,
-      codeChallenge: computeS256Challenge(verifier),
-    );
+    return PkcePair(codeVerifier: verifier, codeChallenge: computeS256Challenge(verifier));
   }
 
   static String computeS256Challenge(String verifier) {
