@@ -21,8 +21,8 @@ class PendingAuth {
 
   static PendingAuth? tryFromJsonString(String? raw) {
     if (raw == null || raw.isEmpty) return null;
-    try {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final map = jsonDecode(raw);
+      if(map is! Map<String, dynamic>) return null;
       final verifier = map["verifier"];
       final state = map["state"];
       final createdAt = map["createdAt"];
@@ -33,9 +33,6 @@ class PendingAuth {
       }
 
       return PendingAuth(verifier: verifier, state: state, createdAt: DateTime.parse(createdAt), revision: revision);
-    } on Exception {
-      return null;
-    }
   }
 
   @override
@@ -106,11 +103,11 @@ class PendingAuthStore {
     return PendingAuth.tryFromJsonString(raw);
   }
 
-  Future<void> clear({int? expectedRevision}) {
+  Future<void> clear({String? expectedState}) {
     return _synchronized(() async {
-      if (expectedRevision != null) {
+      if (expectedState != null) {
         final current = await _readUnlocked();
-        if (current == null || current.revision != expectedRevision) {
+        if (current == null || current.state != expectedState) {
           return;
         }
       }
