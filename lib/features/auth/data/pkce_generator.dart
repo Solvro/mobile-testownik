@@ -12,25 +12,14 @@ class PkcePair {
   String toString() => "PkcePair(codeVerifier: [REDACTED], codeChallenge: $codeChallenge)";
 }
 
-class PkceGenerator {
-  static const _unreservedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+abstract final class PkceGenerator {
 
-  static PkcePair generatePkce({int verifierLength = 64, Random? random}) {
-    if (verifierLength < 43 || verifierLength > 128) {
-      throw ArgumentError.value(
-        verifierLength,
-        "verifierLength",
-        "RFC 7636 requires code_verifier length between 43 and 128 characters.",
-      );
-    }
-
-    final rng = random ?? Random.secure();
-    final verifier = List.generate(
-      verifierLength,
-      (_) => _unreservedChars[rng.nextInt(_unreservedChars.length)],
-    ).join();
-
-    return PkcePair(codeVerifier: verifier, codeChallenge: computeS256Challenge(verifier));
+  static PkcePair generatePkce({int byteLength = 32, Random? random}) {
+    final verifier = _randomBase64Url(byteLength, random);
+    return PkcePair(
+      codeVerifier: verifier,
+      codeChallenge: computeS256Challenge(verifier),
+    );
   }
 
   static String computeS256Challenge(String verifier) {
@@ -40,13 +29,10 @@ class PkceGenerator {
   }
 
   static String generateState({int byteLength = 32, Random? random}) {
-    if (byteLength < 16) {
-      throw ArgumentError.value(
-        byteLength,
-        "byteLength",
-        "State must contain at least 128 bits (16 bytes) of entropy.",
-      );
-    }
+    return _randomBase64Url(byteLength, random);
+  }
+
+  static String _randomBase64Url(int byteLength, Random? random) {
     final rng = random ?? Random.secure();
     final bytes = List<int>.generate(byteLength, (_) => rng.nextInt(256));
     return base64UrlEncode(bytes).replaceAll("=", "");

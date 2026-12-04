@@ -56,7 +56,7 @@
             <string>testownik</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>testownik</string>
+                <string>com.solvro.testownik</string>
             </array>
         </dict>
     </array>
