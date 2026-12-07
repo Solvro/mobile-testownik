@@ -167,9 +167,10 @@ final class ObjectBoxQuizzesLocalSource implements QuizzesLocalSource {
           }
         }
 
+        existing.questions.clear();
+        existing.questions.applyToDb();
         if (answerIds.isNotEmpty) _store.answers.removeMany(answerIds);
         if (questionIds.isNotEmpty) _store.questions.removeMany(questionIds);
-        existing.questions.clear();
 
         existing
           ..title = quiz.meta.title
