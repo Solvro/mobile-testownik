@@ -1,0 +1,326 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:416904803661462747",
+      "lastPropertyId": "8:5408769872236545008",
+      "name": "AnswerEntity",
+      "properties": [
+        {
+          "id": "1:4923088256358065251",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8853233036754213884",
+          "name": "serverId",
+          "indexId": "1:8285807337640110739",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:2978217116500430610",
+          "name": "order",
+          "type": 6
+        },
+        {
+          "id": "4:8723949500032410908",
+          "name": "text",
+          "type": 9
+        },
+        {
+          "id": "5:3641005754742429881",
+          "name": "imageUrl",
+          "type": 9
+        },
+        {
+          "id": "6:2924978667685949527",
+          "name": "localImagePath",
+          "type": 9
+        },
+        {
+          "id": "7:1581483400332012059",
+          "name": "isCorrect",
+          "type": 1
+        },
+        {
+          "id": "8:5408769872236545008",
+          "name": "questionId",
+          "indexId": "2:5432326918533311767",
+          "type": 11,
+          "flags": 520,
+          "relationTarget": "QuestionEntity"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:8999972688897024230",
+      "lastPropertyId": "9:169582736456410062",
+      "name": "FolderEntity",
+      "properties": [
+        {
+          "id": "1:1198331059909166193",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6151638710476779097",
+          "name": "localId",
+          "indexId": "3:5201908355858854204",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:9010202352037506918",
+          "name": "serverId",
+          "indexId": "4:2118792441038060541",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "4:2633084773872518764",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "5:242758572641750497",
+          "name": "parentLocalId",
+          "indexId": "5:4006262896639016500",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "6:852075179874422717",
+          "name": "parentServerId",
+          "indexId": "6:3093422537925510509",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "7:2988255007041675230",
+          "name": "folderType",
+          "type": 9
+        },
+        {
+          "id": "8:4941838462351407535",
+          "name": "createdAt",
+          "type": 10
+        },
+        {
+          "id": "9:169582736456410062",
+          "name": "syncStatus",
+          "type": 6
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "3:8198331349852345677",
+      "lastPropertyId": "11:8546156255506481156",
+      "name": "QuestionEntity",
+      "properties": [
+        {
+          "id": "1:2340794144090357976",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4348793066562204397",
+          "name": "serverId",
+          "indexId": "7:6003215344147602688",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:8666395162224635091",
+          "name": "order",
+          "type": 6
+        },
+        {
+          "id": "4:7353972234419258258",
+          "name": "text",
+          "type": 9
+        },
+        {
+          "id": "5:3108121148923710303",
+          "name": "imageUrl",
+          "type": 9
+        },
+        {
+          "id": "6:8560543683274829109",
+          "name": "localImagePath",
+          "type": 9
+        },
+        {
+          "id": "7:6251562473911065865",
+          "name": "explanation",
+          "type": 9
+        },
+        {
+          "id": "8:3497305626480198807",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "9:9167661434959971104",
+          "name": "openMatching",
+          "type": 9
+        },
+        {
+          "id": "10:710479420304637083",
+          "name": "isMarkdownEnabled",
+          "type": 1
+        },
+        {
+          "id": "11:8546156255506481156",
+          "name": "quizId",
+          "indexId": "8:3554192550282267287",
+          "type": 11,
+          "flags": 520,
+          "relationTarget": "QuizEntity"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "4:4101604008117486275",
+      "lastPropertyId": "22:1497693356999587772",
+      "name": "QuizEntity",
+      "properties": [
+        {
+          "id": "1:5044753205029026618",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:4490322689940991791",
+          "name": "serverId",
+          "indexId": "9:183773589769076542",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:4376618331928065514",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "4:3758363280980781791",
+          "name": "description",
+          "type": 9
+        },
+        {
+          "id": "5:742729705163924330",
+          "name": "creatorName",
+          "type": 9
+        },
+        {
+          "id": "6:482660887001734774",
+          "name": "folderLocalId",
+          "indexId": "10:3062422423095163071",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "7:6767530849971832504",
+          "name": "version",
+          "type": 6
+        },
+        {
+          "id": "8:2908020354010734912",
+          "name": "downloadedVersion",
+          "type": 6
+        },
+        {
+          "id": "9:7075496444269579741",
+          "name": "isDownloaded",
+          "type": 1
+        },
+        {
+          "id": "10:5678966401961351592",
+          "name": "archivedAt",
+          "type": 10
+        },
+        {
+          "id": "11:3879452428606682231",
+          "name": "deletedAt",
+          "type": 10
+        },
+        {
+          "id": "12:3282814334471714288",
+          "name": "lastUsedAt",
+          "type": 10
+        },
+        {
+          "id": "13:7387421868235627305",
+          "name": "canEdit",
+          "type": 1
+        },
+        {
+          "id": "14:3140037658204410022",
+          "name": "isAnonymous",
+          "type": 1
+        },
+        {
+          "id": "15:2028590025400259976",
+          "name": "questionCount",
+          "type": 6
+        },
+        {
+          "id": "16:854470033912362588",
+          "name": "averageRating",
+          "type": 8
+        },
+        {
+          "id": "17:1348707010564010666",
+          "name": "reviewCount",
+          "type": 6
+        },
+        {
+          "id": "18:7398158263267074929",
+          "name": "userRating",
+          "type": 6
+        },
+        {
+          "id": "19:4411415447832816714",
+          "name": "downloadedAt",
+          "type": 10
+        },
+        {
+          "id": "20:6450536240518249076",
+          "name": "lastStudiedAt",
+          "type": 10
+        },
+        {
+          "id": "21:245308876171350156",
+          "name": "updatedAt",
+          "type": 10
+        },
+        {
+          "id": "22:1497693356999587772",
+          "name": "lastSyncedAt",
+          "type": 10
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "4:4101604008117486275",
+  "lastIndexId": "10:3062422423095163071",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}
