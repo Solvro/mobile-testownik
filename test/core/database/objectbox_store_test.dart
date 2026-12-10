@@ -147,6 +147,26 @@ void main() {
     expect(db!.folders.getAll().last.folderType, "archive");
   });
 
+  test("migrates unversioned database without meta record to current schemaVersion", () async {
+    db!.databaseMeta.removeAll();
+    db!.folders.put(
+      FolderEntity(
+        localId: "folder-a",
+        name: "User A Folder",
+        folderType: "",
+        createdAt: DateTime(2026, 11, 6),
+        syncStatus: 0,
+      ),
+    );
+    db!.close();
+
+    db = await ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path);
+    final records = db!.databaseMeta.getAll();
+    expect(records.length, 1);
+    expect(records.first.schemaVersion, DatabaseMigrator.currentSchemaVersion);
+    expect(db!.folders.getAll().first.folderType, "regular");
+  });
+
   test("reports and preserves corrupt schemaVersion without overwriting", () async {
     final meta = db!.databaseMeta.getAll().first;
     meta.schemaVersion = 99;
