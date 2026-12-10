@@ -83,11 +83,7 @@ class PendingAuthStore {
       final pkce = PkceGenerator.generatePkce();
       final state = PkceGenerator.generateState();
 
-      final pending = PendingAuth(
-        verifier: pkce.codeVerifier,
-        state: state,
-        createdAt: _clock().toUtc(),
-      );
+      final pending = PendingAuth(verifier: pkce.codeVerifier, state: state, createdAt: _clock().toUtc());
 
       await _storage.write(storageKey, jsonEncode(pending.toJson()));
 
