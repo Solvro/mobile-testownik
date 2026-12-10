@@ -47,6 +47,7 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
   void _upsertSingle(LocalQuizMeta meta) {
     final existing = _findByServerId(meta.serverId);
     if (existing == null) {
+      // Download state is owned by QuizzesLocalSource.upsert, so it is never taken from meta.
       _store.quizzes.put(
         QuizEntity(
           serverId: meta.serverId,
@@ -55,8 +56,6 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
           creatorName: meta.creatorName,
           folderLocalId: meta.folderLocalId,
           version: meta.version,
-          downloadedVersion: meta.downloadedVersion,
-          isDownloaded: meta.isDownloaded,
           archivedAt: meta.archivedAt,
           deletedAt: meta.deletedAt,
           lastUsedAt: meta.lastUsedAt,
@@ -66,7 +65,6 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
           averageRating: meta.averageRating,
           reviewCount: meta.reviewCount,
           userRating: meta.userRating,
-          downloadedAt: meta.downloadedAt,
           lastStudiedAt: meta.lastStudiedAt,
           updatedAt: meta.updatedAt,
           lastSyncedAt: meta.lastSyncedAt,
