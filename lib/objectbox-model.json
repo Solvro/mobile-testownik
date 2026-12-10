@@ -310,10 +310,65 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "5:6810411667898844428",
+      "lastPropertyId": "3:4083964572807897922",
+      "name": "DatabaseMetaEntity",
+      "properties": [
+        {
+          "id": "1:7042852964926866595",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7582420309655749208",
+          "name": "schemaVersion",
+          "type": 6
+        },
+        {
+          "id": "3:4083964572807897922",
+          "name": "key",
+          "indexId": "11:4076930752823785418",
+          "type": 9,
+          "flags": 2080
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "6:2061212567353725063",
+      "lastPropertyId": "4:3995535565153012443",
+      "name": "StudySessionEntity",
+      "properties": [
+        {
+          "id": "1:6514084071735007745",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7909001063849589252",
+          "name": "quizServerId",
+          "type": 9
+        },
+        {
+          "id": "3:4039239762137046951",
+          "name": "payloadJson",
+          "type": 9
+        },
+        {
+          "id": "4:3995535565153012443",
+          "name": "updatedAt",
+          "type": 10
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "4:4101604008117486275",
-  "lastIndexId": "10:3062422423095163071",
+  "lastEntityId": "6:2061212567353725063",
+  "lastIndexId": "11:4076930752823785418",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
