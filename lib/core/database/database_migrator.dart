@@ -21,14 +21,13 @@ class DatabaseMigrator {
     final schemaVersion = meta?.schemaVersion ?? 1;
     if (schemaVersion == currentSchemaVersion) return;
     if (meta != null && (schemaVersion < 1 || schemaVersion > currentSchemaVersion)) {
-      onCorruptData?.call(
-        DatabaseCorruptionReport(
-          entityType: "DatabaseMetaEntity",
-          recordId: meta.key,
-          errorType: "invalid_schema_version_$schemaVersion",
-        ),
+      final report = DatabaseCorruptionReport(
+        entityType: "DatabaseMetaEntity",
+        recordId: meta.key,
+        errorType: "invalid_schema_version_$schemaVersion",
       );
-      return;
+      onCorruptData?.call(report);
+      throw DatabaseCorruptedException(report);
     }
     store.runInTransaction(TxMode.write, () {
       final folderBox = store.box<FolderEntity>();

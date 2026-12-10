@@ -4,11 +4,13 @@ import "package:flutter_test/flutter_test.dart";
 import "package:mobile_testownik/core/database/database_corruption.dart";
 import "package:mobile_testownik/core/database/database_migrator.dart";
 import "package:mobile_testownik/core/database/entities/answer_entity.dart";
+import "package:mobile_testownik/core/database/entities/database_meta_entity.dart";
 import "package:mobile_testownik/core/database/entities/folder_entity.dart";
 import "package:mobile_testownik/core/database/entities/question_entity.dart";
 import "package:mobile_testownik/core/database/entities/quiz_entity.dart";
 import "package:mobile_testownik/core/database/objectbox_store.dart";
-import "package:objectbox/objectbox.dart";
+import "package:mobile_testownik/objectbox.g.dart";
+import "package:path/path.dart";
 
 void main() {
   ObjectBoxStore? db;
@@ -167,17 +169,25 @@ void main() {
     expect(db!.folders.getAll().first.folderType, "regular");
   });
 
-  test("reports and preserves corrupt schemaVersion without overwriting", () async {
+  test("reports corrupt schemaVersion, refuses to open and keeps all data", () async {
+    db!.folders.put(FolderEntity(localId: "folder-a", name: "Math", createdAt: DateTime(2026, 11, 6), syncStatus: 0));
     final meta = db!.databaseMeta.getAll().first;
     meta.schemaVersion = 99;
     db!.databaseMeta.put(meta);
     db!.close();
 
     final reports = <DatabaseCorruptionReport>[];
-    db = await ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path, onCorruptData: reports.add);
-
+    await expectLater(
+      ObjectBoxStore.create(userId: "user-a", customDirectory: tempDir.path, onCorruptData: reports.add),
+      throwsA(isA<DatabaseCorruptedException>()),
+    );
     expect(reports.length, 1);
     expect(reports.first.entityType, "DatabaseMetaEntity");
-    expect(db!.databaseMeta.getAll().first.schemaVersion, 99);
+
+    // Opened without the migrator to look inside. Also proves that the refused store was closed.
+    final rawStore = await openStore(directory: join(tempDir.path, "user-a"));
+    addTearDown(rawStore.close);
+    expect(rawStore.box<DatabaseMetaEntity>().getAll().single.schemaVersion, 99);
+    expect(rawStore.box<FolderEntity>().getAll().single.name, "Math");
   });
 }

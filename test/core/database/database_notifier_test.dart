@@ -1,8 +1,10 @@
 import "dart:async";
 import "dart:io";
 
+import "package:flutter/foundation.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:mobile_testownik/core/database/database_corruption.dart";
 import "package:mobile_testownik/core/database/database_notifier.dart";
 import "package:mobile_testownik/core/database/database_providers.dart";
 import "package:mobile_testownik/core/database/objectbox_store.dart";
@@ -100,6 +102,41 @@ void main() {
 
     await database().openFor("user-a");
     expect(container.read(databaseProvider)?.userId, "user-a");
+  });
+
+  test("corrupted database is reported, stays closed and does not block other accounts", () async {
+    final reports = <DatabaseCorruptionReport>[];
+    container = ProviderContainer(
+      overrides: [
+        databaseDirectoryProvider.overrideWithValue(tempDir.path),
+        databaseCorruptionReporterProvider.overrideWithValue(reports.add),
+      ],
+    );
+    await database().openFor("user-a");
+    final store = container.read(databaseProvider)!;
+    final meta = store.databaseMeta.getAll().single;
+    meta.schemaVersion = 99;
+    store.databaseMeta.put(meta);
+    database().close();
+
+    await expectLater(database().openFor("user-a"), throwsA(isA<DatabaseCorruptedException>()));
+    expect(reports.single.errorType, "invalid_schema_version_99");
+    expect(container.read(databaseProvider), isNull);
+
+    await database().openFor("user-b");
+    expect(container.read(databaseProvider)?.userId, "user-b");
+  });
+
+  test("by default corruption goes to the Flutter error handler", () {
+    final oldHandler = FlutterError.onError;
+    addTearDown(() => FlutterError.onError = oldHandler);
+    final errors = <FlutterErrorDetails>[];
+    FlutterError.onError = errors.add;
+
+    container.read(databaseCorruptionReporterProvider)(
+      const DatabaseCorruptionReport(entityType: "Test", recordId: "1", errorType: "broken"),
+    );
+    expect(errors.single.exception, isA<DatabaseCorruptedException>());
   });
 
   test("logout does not break an active watch", () async {

@@ -1,5 +1,6 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "database_corruption.dart";
 import "database_providers.dart";
 import "objectbox_store.dart";
 
@@ -22,6 +23,8 @@ class DatabaseNotifier extends Notifier<ObjectBoxStore?> {
   }
 
   /// Call after login or account change. Closes the database of the previous user first.
+  ///
+  /// Throws [DatabaseCorruptedException] when the database can't be safely used.
   Future<void> openFor(String userId) {
     if (_openedStore?.userId == userId) return Future.value();
     close();
@@ -43,7 +46,11 @@ class DatabaseNotifier extends Notifier<ObjectBoxStore?> {
   Future<void> _open(String userId, int requestNumber) async {
     if (requestNumber != _requestNumber) return;
 
-    final store = await ObjectBoxStore.create(userId: userId, customDirectory: ref.read(databaseDirectoryProvider));
+    final store = await ObjectBoxStore.create(
+      userId: userId,
+      customDirectory: ref.read(databaseDirectoryProvider),
+      onCorruptData: ref.read(databaseCorruptionReporterProvider),
+    );
 
     // The user logged out or changed account while the database was opening.
     if (requestNumber != _requestNumber) {

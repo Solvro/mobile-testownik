@@ -1,5 +1,6 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
 
+import "database_corruption.dart";
 import "database_notifier.dart";
 import "objectbox_store.dart";
 
@@ -8,6 +9,9 @@ final databaseProvider = NotifierProvider<DatabaseNotifier, ObjectBoxStore?>(Dat
 
 /// Directory for database files. `null` means the default one, tests override it with a temporary one.
 final databaseDirectoryProvider = Provider<String?>((ref) => null);
+
+/// Receives reports about damaged databases.
+final databaseCorruptionReporterProvider = Provider<DatabaseCorruptionReporter>((ref) => reportDatabaseCorruption);
 
 /// The opened database for local sources. Throws when nobody is logged in.
 final objectBoxStoreProvider = Provider<ObjectBoxStore>((ref) {

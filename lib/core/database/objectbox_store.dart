@@ -39,7 +39,13 @@ class ObjectBoxStore {
     Directory(dirPath).createSync(recursive: true);
 
     final store = await openStore(directory: dirPath);
-    DatabaseMigrator.migrate(store, onCorruptData: onCorruptData);
+    try {
+      DatabaseMigrator.migrate(store, onCorruptData: onCorruptData);
+    } on Object {
+      // The files stay untouched, but the directory must not stay open.
+      store.close();
+      rethrow;
+    }
     return ObjectBoxStore._create(store, sanitizedUserId);
   }
 
