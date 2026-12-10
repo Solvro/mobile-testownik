@@ -5,46 +5,49 @@ import "pkce_generator.dart";
 import "secure_key_value_storage.dart";
 
 class PendingAuth {
-  const PendingAuth({required this.verifier, required this.state, required this.createdAt, required this.revision});
+  const PendingAuth({required this.verifier, required this.state, required this.createdAt});
 
   final String verifier;
   final String state;
   final DateTime createdAt;
-  final int revision;
 
   Map<String, dynamic> toJson() => {
     "verifier": verifier,
     "state": state,
     "createdAt": createdAt.toUtc().toIso8601String(),
-    "revision": revision,
   };
 
   static PendingAuth? tryFromJsonString(String? raw) {
     if (raw == null || raw.isEmpty) return null;
-    final map = jsonDecode(raw);
+    final Object? map;
+    try {
+      map = jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
     if (map is! Map<String, dynamic>) return null;
     final verifier = map["verifier"];
     final state = map["state"];
-    final createdAt = map["createdAt"];
-    final revision = map["revision"];
+    final createdAtRaw = map["createdAt"];
 
-    if (verifier is! String || state is! String || createdAt is! String || revision is! int) {
+    if (verifier is! String || state is! String || createdAtRaw is! String) {
       return null;
     }
+    final createdAt = DateTime.tryParse(createdAtRaw);
+    if (createdAt == null) return null;
 
-    return PendingAuth(verifier: verifier, state: state, createdAt: DateTime.parse(createdAt), revision: revision);
+    return PendingAuth(verifier: verifier, state: state, createdAt: createdAt);
   }
 
   @override
-  String toString() => "PendingAuth(state: $state, createdAt: $createdAt, revision: $revision, verifier: [REDACTED])";
+  String toString() => "PendingAuth(state: $state, createdAt: $createdAt, verifier: [REDACTED])";
 }
 
 class PendingAuthBeginResult {
-  const PendingAuthBeginResult({required this.codeChallenge, required this.state, required this.revision});
+  const PendingAuthBeginResult({required this.codeChallenge, required this.state});
 
   final String codeChallenge;
   final String state;
-  final int revision;
 }
 
 class PendingAuthStore {
@@ -77,9 +80,6 @@ class PendingAuthStore {
 
   Future<PendingAuthBeginResult> begin() {
     return _synchronized(() async {
-      final existing = await _readUnlocked();
-      final nextRevision = (existing?.revision ?? 0) + 1;
-
       final pkce = PkceGenerator.generatePkce();
       final state = PkceGenerator.generateState();
 
@@ -87,12 +87,11 @@ class PendingAuthStore {
         verifier: pkce.codeVerifier,
         state: state,
         createdAt: _clock().toUtc(),
-        revision: nextRevision,
       );
 
       await _storage.write(storageKey, jsonEncode(pending.toJson()));
 
-      return PendingAuthBeginResult(codeChallenge: pkce.codeChallenge, state: state, revision: nextRevision);
+      return PendingAuthBeginResult(codeChallenge: pkce.codeChallenge, state: state);
     });
   }
 

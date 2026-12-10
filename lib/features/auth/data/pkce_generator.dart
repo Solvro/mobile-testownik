@@ -13,8 +13,10 @@ class PkcePair {
 }
 
 abstract final class PkceGenerator {
-  static PkcePair generatePkce({int byteLength = 32, Random? random}) {
-    final verifier = _randomBase64Url(byteLength, random);
+  static const _randomByteLength = 32;
+
+  static PkcePair generatePkce({Random? random}) {
+    final verifier = _randomBase64Url(random);
     return PkcePair(codeVerifier: verifier, codeChallenge: computeS256Challenge(verifier));
   }
 
@@ -24,13 +26,13 @@ abstract final class PkceGenerator {
     return base64UrlEncode(digest.bytes).replaceAll("=", "");
   }
 
-  static String generateState({int byteLength = 32, Random? random}) {
-    return _randomBase64Url(byteLength, random);
+  static String generateState({Random? random}) {
+    return _randomBase64Url(random);
   }
 
-  static String _randomBase64Url(int byteLength, Random? random) {
+  static String _randomBase64Url(Random? random) {
     final rng = random ?? Random.secure();
-    final bytes = List<int>.generate(byteLength, (_) => rng.nextInt(256));
+    final bytes = List<int>.generate(_randomByteLength, (_) => rng.nextInt(256));
     return base64UrlEncode(bytes).replaceAll("=", "");
   }
 }
