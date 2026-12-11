@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "dart:async";
 
 import "../theme/app_colors.dart";
 import "../theme/app_radii.dart";
@@ -37,7 +38,7 @@ class EmptyStateView extends StatelessWidget {
               OutlinedButton(
                 onPressed: () {
                   onAction!();
-                  HapticFeedback.lightImpact();
+                  unawaited(HapticFeedback.lightImpact());
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.foreground,
