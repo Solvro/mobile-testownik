@@ -7,13 +7,7 @@ import "../theme/app_spacing.dart";
 import "../theme/app_typography.dart";
 
 class EmptyStateView extends StatelessWidget {
-  const EmptyStateView({
-    required this.icon,
-    required this.message,
-    super.key,
-    this.actionLabel,
-    this.onAction,
-  });
+  const EmptyStateView({required this.icon, required this.message, super.key, this.actionLabel, this.onAction});
 
   final IconData icon;
   final String message;
