@@ -23,8 +23,12 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ignore: avoid_icon_without_semantic_label
-            Icon(icon, size: 32, color: AppColors.mutedForeground),
+         Icon(
+          icon,
+          size: 32,
+          color: AppColors.mutedForeground,
+          semanticLabel: message,
+          ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               message,
