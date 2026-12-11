@@ -6,13 +6,7 @@ import "../theme/app_spacing.dart";
 import "../theme/app_typography.dart";
 
 class EmptyStateView extends StatelessWidget {
-  const EmptyStateView({
-    required this.icon,
-    required this.message,
-    super.key,
-    this.actionLabel,
-    this.onAction,
-  });
+  const EmptyStateView({required this.icon, required this.message, super.key, this.actionLabel, this.onAction});
 
   final IconData icon;
   final String message;
@@ -27,11 +21,7 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 32,
-              color: AppColors.mutedForeground,
-            ),
+            Icon(icon, size: 32, color: AppColors.mutedForeground),
             const SizedBox(height: AppSpacing.lg),
             Text(
               message,
@@ -47,9 +37,7 @@ class EmptyStateView extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.foreground,
                   side: const BorderSide(color: AppColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadii.lg),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
                 ),
                 child: Text(actionLabel!, style: AppTypography.labelSm),
               ),
