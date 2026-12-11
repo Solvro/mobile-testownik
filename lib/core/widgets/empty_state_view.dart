@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 
 import "../theme/app_colors.dart";
 import "../theme/app_radii.dart";
@@ -6,7 +7,13 @@ import "../theme/app_spacing.dart";
 import "../theme/app_typography.dart";
 
 class EmptyStateView extends StatelessWidget {
-  const EmptyStateView({required this.icon, required this.message, super.key, this.actionLabel, this.onAction});
+  const EmptyStateView({
+    required this.icon,
+    required this.message,
+    super.key,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final IconData icon;
   final String message;
@@ -34,7 +41,10 @@ class EmptyStateView extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xl),
               OutlinedButton(
-                onPressed: onAction,
+                onPressed: () {
+                  onAction!();
+                  HapticFeedback.lightImpact();
+                },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.foreground,
                   side: const BorderSide(color: AppColors.border),
