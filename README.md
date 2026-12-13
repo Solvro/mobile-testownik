@@ -1,10 +1,10 @@
-<!-- README template: Solvro/web-testownik/docs/readme/template.md -->
+<!-- README template: Solvro/pm-testownik/docs/readme/template.md -->
 
 <p align="center">
   <a href="https://testownik.solvro.pl">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Solvro/web-testownik/dev/apps/web/src/assets/logo-full-dark.svg">
-      <img src="https://raw.githubusercontent.com/Solvro/web-testownik/dev/apps/web/src/assets/logo-full.svg" width="285" alt="Testownik">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/logo-full-dark.svg">
+      <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/logo-full.svg" width="285" alt="Testownik">
     </picture>
   </a>
 </p>
@@ -19,7 +19,7 @@
   <a href="https://github.com/Solvro/mobile-testownik/issues/new">Report a problem</a>
 </p>
 
-## <img src="./docs/readme/terminal.svg" alt=""> Local setup
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/terminal.svg" alt=""> Local setup
 
 Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) version specified in [pubspec.yaml](./pubspec.yaml), then start an emulator or connect a phone. Generate the `*.freezed.dart`, `*.g.dart` and `*.gen.dart` files before the first run and before running tests.
 
@@ -37,7 +37,7 @@ The default API address is `http://localhost:8765/api`. If you use an Android em
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
 ```
 
-## <img src="./docs/readme/book-open.svg" alt=""> API configuration
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/book-open.svg" alt=""> API configuration
 
 Flutter reads these settings at compile time. After changing a value, run `flutter run` again with the right flags.
 
@@ -81,7 +81,7 @@ sops .env.new.enc.json
 
 </details>
 
-## <img src="./docs/readme/list-checks.svg" alt=""> Useful commands
+## <img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/list-checks.svg" alt=""> Useful commands
 
 | Task                            | Command                                  |
 | ------------------------------- | ---------------------------------------- |
@@ -105,6 +105,6 @@ If Git doesn't run the pre-commit checks, set `git config core.hooksPath .husky`
 </p>
 
 <p align="center">
-  <a href="https://solvro.pwr.edu.pl/"><img src="./docs/readme/powered-by-solvro.svg" alt="Powered by KN Solvro"></a><br>
+  <a href="https://solvro.pwr.edu.pl/"><img src="https://raw.githubusercontent.com/Solvro/pm-testownik/main/docs/readme/powered-by-solvro.svg" alt="Powered by KN Solvro"></a><br>
   Wrocław University of Science and Technology · <a href="mailto:testownik@solvro.pl">testownik@solvro.pl</a>
 </p>
