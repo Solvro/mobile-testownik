@@ -1,157 +1,110 @@
-# mobile_testownik
+<!-- README template: Solvro/web-testownik/docs/readme/template.md -->
 
-A new Flutter project.
+<p align="center">
+  <a href="https://testownik.solvro.pl">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Solvro/web-testownik/dev/apps/web/src/assets/logo-full-dark.svg">
+      <img src="https://raw.githubusercontent.com/Solvro/web-testownik/dev/apps/web/src/assets/logo-full.svg" width="285" alt="Testownik">
+    </picture>
+  </a>
+</p>
 
-## Getting Started
+<h1 align="center">Mobile app</h1>
 
-### Code Generation
+<p align="center">Take your Testownik quizzes anywhere.</p>
 
-Generated files (`*.freezed.dart`, `*.g.dart`, `*.gen.dart`) are excluded from git and must be generated before running or testing the app:
+<p align="center">
+  <a href="https://testownik.solvro.pl">Open Testownik</a> ·
+  <a href="https://testownik.solvro.pl/api/">API documentation</a> ·
+  <a href="https://github.com/Solvro/mobile-testownik/issues/new">Report a problem</a>
+</p>
 
-```sh
+## <img src="./docs/readme/terminal.svg" alt=""> Local setup
+
+Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) version specified in [pubspec.yaml](./pubspec.yaml), then start an emulator or connect a phone. Generate the `*.freezed.dart`, `*.g.dart` and `*.gen.dart` files before the first run and before running tests.
+
+```bash
+git clone https://github.com/Solvro/mobile-testownik.git
+cd mobile-testownik
 flutter pub get
 dart run build_runner build
-```
-
-For continuous regeneration during development:
-
-```sh
-dart run build_runner watch
-```
-
-### API configuration
-
-The API base URL and a temporary developer token are passed at build time with
-`--dart-define-from-file` (recommended, using a local `.env.json` decrypted via
-SOPS below) or individual `--dart-define` flags. Values are compiled into the
-app, so after changing them rebuild and restart the app (hot reload and hot
-restart are not enough).
-
-| Variable | Meaning | Default |
-|---|---|---|
-| `API_BASE_URL` | API address including `/api` | `http://localhost:8765/api` |
-| `DEV_ACCESS_TOKEN` | temporary developer token, removed once login lands | none (no `Authorization` header is sent) |
-
-```sh
-# local API (uses defaults)
 flutter run
+```
 
-# using decrypted .env.json (see SOPS section below)
+The default API address is `http://localhost:8765/api`. If you use an Android emulator with a [local backend](https://github.com/Solvro/backend-testownik) on Django's default port, use your computer's address as seen from the emulator.
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+```
+
+## <img src="./docs/readme/book-open.svg" alt=""> API configuration
+
+Flutter reads these settings at compile time. After changing a value, run `flutter run` again with the right flags.
+
+| Variable           | Description                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `API_BASE_URL`     | Server address ending in `/api`.                                                             |
+| `DEV_ACCESS_TOKEN` | Optional development token. Without it, the app omits the `Authorization` header by default. |
+
+You can copy [`.env.example.json`](./.env.example.json) to `.env.json` or decrypt the team configuration. Keep `.env.json` and the private age key out of Git.
+
+```bash
 flutter run --dart-define-from-file=.env.json
-
-# decrypted .env.json with a local developer token override
-flutter run --dart-define-from-file=.env.json --dart-define=DEV_ACCESS_TOKEN=<your_token>
-
-# overriding API_BASE_URL directly without a file
-flutter run --dart-define=API_BASE_URL=<api_endpoint>
 ```
 
-On the Android emulator `localhost` points to the emulator itself, so use
-`--dart-define=API_BASE_URL=http://10.0.2.2:8765/api` to reach the API on your
-computer. Never commit `.env.json` or a real token.
+<details>
+<summary>Team configuration with SOPS and age</summary>
 
-### Encrypted Environment Files (SOPS + `age`)
+The repository contains the encrypted files `.env.dev.enc.json` and `.env.prod.enc.json`. To read them, you need [SOPS](https://github.com/getsops/sops/releases), [age](https://github.com/FiloSottile/age/releases) and the team's private key.
 
-Shared build-time environment files (`.env.dev.enc.json`, `.env.prod.enc.json`) are committed **encrypted** with [SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age). Plaintext `.env.json` files are gitignored and never committed.
+| System  | Installation                                                                                 | Key location                                      |
+| ------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| macOS   | `brew install sops age`                                                                      | `~/Library/Application Support/sops/age/keys.txt` |
+| Linux   | `sudo pacman -S sops age` on Arch Linux, or the release files linked above                   | `~/.config/sops/age/keys.txt`                     |
+| Windows | `winget install --id SecretsOPerationS.SOPS -e` and `winget install --id FiloSottile.age -e` | `%AppData%\sops\age\keys.txt`                     |
 
-#### 1. Install `sops` and `age`
+If the key is stored elsewhere, set `SOPS_AGE_KEY_FILE`. On Unix systems, restrict access by running `chmod 600` on the key file.
 
-**macOS (Homebrew):**
+To load the development configuration, run the command below. It overwrites your local `.env.json`.
 
-```sh
-brew install sops age
-```
-
-**Linux:**
-
-```sh
-# Arch Linux
-sudo pacman -S sops age
-
-# Debian / Ubuntu (install age via apt, and sops from GitHub Releases or Homebrew)
-sudo apt install age
-```
-
-**Windows (Winget):**
-
-```powershell
-winget install --id SecretsOPerationS.SOPS -e
-winget install --id FiloSottile.age -e
-```
-
-**Windows (Scoop):**
-
-```powershell
-scoop bucket add extras
-scoop install sops age
-```
-
-Pre-built binaries and `.deb`/`.rpm` packages are also available directly from [getsops/sops Releases](https://github.com/getsops/sops/releases) and [FiloSottile/age Releases](https://github.com/FiloSottile/age/releases).
-
-#### 2. Configure your `age` private key
-
-SOPS looks for `keys.txt` in your OS user config directory by default (unless `SOPS_AGE_KEY_FILE` is set):
-
-- **macOS:** `~/Library/Application Support/sops/age/keys.txt`
-- **Linux:** `~/.config/sops/age/keys.txt`
-- **Windows:** `%AppData%\sops\age\keys.txt`
-
-Create the directory first (`age-keygen` does not create parent folders), then paste the team `AGE-SECRET-KEY-...` private key:
-
-```sh
-# macOS
-mkdir -p "$HOME/Library/Application Support/sops/age"
-# Paste AGE-SECRET-KEY-... into "$HOME/Library/Application Support/sops/age/keys.txt"
-chmod 600 "$HOME/Library/Application Support/sops/age/keys.txt"
-
-# Linux
-mkdir -p ~/.config/sops/age
-# Paste AGE-SECRET-KEY-... into ~/.config/sops/age/keys.txt
-chmod 600 ~/.config/sops/age/keys.txt
-```
-
-Alternatively, store the file anywhere (e.g. `~/.config/sops/age/keys.txt`) and export `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt` in your shell profile.
-
-#### 3. Daily usage
-
-Decrypt an environment file locally and run Flutter with it:
-
-```sh
+```bash
 sops --decrypt .env.dev.enc.json > .env.json
-flutter run --dart-define-from-file=.env.json
 ```
 
-Create a new encrypted environment file (starts from `.env.example.json`):
+Edit the encrypted settings with `sops .env.dev.enc.json`. You can also create a new configuration from the example and encrypt it using the [SOPS rules](./.sops.yaml).
 
-```sh
-cp .env.example.json .env.dev.enc.json
-# Edit values, then encrypt in place:
-sops --encrypt --in-place .env.dev.enc.json
+```bash
+cp .env.example.json .env.new.enc.json
+sops --encrypt --in-place .env.new.enc.json
+sops .env.new.enc.json
 ```
 
-Edit an existing encrypted environment file (decrypts to a temporary file in `$EDITOR` and re-encrypts automatically on save):
+</details>
 
-```sh
-sops .env.dev.enc.json
-```
+## <img src="./docs/readme/list-checks.svg" alt=""> Useful commands
 
-#### 4. Pre-commit & CI protection
+| Task                            | Command                                  |
+| ------------------------------- | ---------------------------------------- |
+| Regenerate code on every change | `dart run build_runner watch`            |
+| Analyze the code                | `flutter analyze --fatal-infos`          |
+| Run the tests                   | `flutter test`                           |
+| Check configuration encryption  | `./scripts/check_encrypted_env.sh --all` |
 
-Before every commit, `.husky/pre-commit` runs `scripts/check_encrypted_env.sh --staged` (and CI runs `--all` on every PR) to block plaintext `.env` files, `age` private keys, and unencrypted values in `*.enc.json`.
+Tests that use ObjectBox need its native library. The [CI configuration](./.github/workflows/flutter_ci.yaml) shows how to install it on Linux.
 
-If git hooks aren't active in your clone yet, enable them with:
+If Git doesn't run the pre-commit checks, set `git config core.hooksPath .husky`. The [pre-commit](./.husky/pre-commit) script checks staged files, while CI checks the whole repository.
 
-```sh
-git config core.hooksPath .husky
-```
+---
 
-### Flutter Resources
+<p align="center">
+  <a href="https://github.com/Solvro/web-testownik">Web</a> ·
+  <strong>Mobile</strong> ·
+  <a href="https://github.com/Solvro/backend-testownik">Backend</a> ·
+  <a href="https://github.com/Solvro/emails-testownik">Emails</a> ·
+  <a href="https://github.com/Solvro/pm-testownik">Project Management</a>
+</p>
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+<p align="center">
+  <a href="https://solvro.pwr.edu.pl/"><img src="./docs/readme/powered-by-solvro.svg" alt="Powered by KN Solvro"></a><br>
+  Wrocław University of Science and Technology · <a href="mailto:testownik@solvro.pl">testownik@solvro.pl</a>
+</p>
