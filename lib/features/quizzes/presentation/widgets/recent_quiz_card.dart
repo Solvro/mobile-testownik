@@ -8,12 +8,12 @@ import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/surface_card.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../domain/entities/quiz.dart";
 
 class RecentQuizCard extends StatelessWidget {
   const RecentQuizCard({super.key, required this.quiz, required this.onTap, this.onLongPress});
 
-  final MockRecentQuiz quiz;
+  final Quiz quiz;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -52,7 +52,7 @@ class RecentQuizCard extends StatelessWidget {
                     style: AppTypography.labelSemiBold.copyWith(color: AppColors.cardForeground),
                   ),
                   const SizedBox(height: 4),
-                  Text(quiz.subtitle, style: AppTypography.captionRegular),
+                  Text(quiz.subtitle ?? "", style: AppTypography.captionRegular),
                 ],
               ),
               const SizedBox(height: 12),
@@ -63,7 +63,7 @@ class RecentQuizCard extends StatelessWidget {
                     children: [
                       Text("Opanowane", style: AppTypography.caption.copyWith(color: AppColors.foreground)),
                       Text(
-                        "${quiz.masteredPercent}%",
+                        "${quiz.masteredPercent ?? 0}%",
                         style: AppTypography.caption.copyWith(color: AppColors.foreground),
                       ),
                     ],
@@ -72,7 +72,7 @@ class RecentQuizCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     child: LinearProgressIndicator(
-                      value: quiz.masteredPercent / 100,
+                      value: (quiz.masteredPercent ?? 0) / 100,
                       minHeight: 6,
                       backgroundColor: AppColors.muted,
                       valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),

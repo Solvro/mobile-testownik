@@ -7,12 +7,12 @@ import "package:lucide_icons_flutter/lucide_icons.dart";
 import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_typography.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../domain/entities/quiz_folder.dart";
 
 class FolderListTile extends StatelessWidget {
   const FolderListTile({super.key, required this.folder, required this.showDivider, required this.onTap});
 
-  final MockFolderItem folder;
+  final QuizFolder folder;
   final bool showDivider;
   final VoidCallback onTap;
 

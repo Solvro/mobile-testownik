@@ -2,6 +2,22 @@
 
 A new Flutter project.
 
+## Architecture and state management
+
+- **State and DI:** Riverpod (`hooks_riverpod`) is used because its providers support dependency overrides and stream-backed state through `AsyncValue`.
+- **Feature layout:** Keep each feature self-contained under `lib/features/<feature>/` with `domain/`, `data/`, and `presentation/`. Domain contains immutable plain-Dart entities and repository contracts; data contains repository implementations and data sources; presentation reads providers and never imports data implementations or calls storage/network APIs directly.
+- **Naming:** Use snake_case filenames (`quiz.dart`, `quizzes_repository.dart`, `fake_quizzes_repository.dart`, `quizzes_provider.dart`), PascalCase types (`Quiz`, `QuizzesRepository`, `FakeQuizzesRepository`), and lowerCamelCase providers ending in `Provider` (`quizzesProvider`, `quizzesRepositoryProvider`).
+- **Repository boundaries:** Repositories own local/remote reconciliation and expose feature-domain types. Keep list metadata separate from full quiz content, load by folder/quiz on demand, preserve offline IDs and deletion markers, validate folder moves against cycles, isolate account data, and treat server data as authoritative on refresh. Surface first-connection refresh outcomes as feature state/notices, not transport types.
+- **Shared code:** Add code to `lib/core/` only when it is genuinely shared by at least two features; otherwise keep it in its feature.
+- **Tests:** Override dependencies without production changes using `ProviderContainer(overrides: [quizzesRepositoryProvider.overrideWithValue(fake)])` in unit tests or `ProviderScope(overrides: [...], child: ...)` in widget tests. `StreamProvider` exposes stream updates/loading/errors through `AsyncValue`.
+- **Team workflow:** Follow the team rule “one PR = one thing”; keep PRs small and merge before starting the next feature task.
+
+## Localization
+
+The app uses Flutter `gen-l10n`; Polish (`lib/l10n/app_pl.arb`) is the template/fallback and English uses `lib/l10n/app_en.arb`. Add every new key to both files with matching names, then run `flutter gen-l10n`. Use descriptive lowerCamelCase keys grouped by feature or purpose (for example `quizzesRecentTitle`) and access them through `context.l10n.quizzesRecentTitle`.
+
+Use ICU placeholders for dynamic values and provide placeholder metadata in both ARB files. For counts, use ICU plural forms rather than concatenation; Polish uses `one`, `few`, `many`, and `other` (for example 1 pytanie, 2–4 pytania, 5 or 48 pytań). Keep Polish product copy consistent: always say **“quizy”**, never **“bazy”**.
+
 ## Getting Started
 
 ### Code Generation

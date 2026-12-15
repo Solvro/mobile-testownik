@@ -1,21 +1,23 @@
+import "../../l10n/app_localizations.dart";
+
 sealed class ApiFailure implements Exception {
   const ApiFailure({this.serverMessage});
 
   final String? serverMessage;
 
-  String get displayMessage =>
+  String localizedMessage(AppLocalizations l10n) =>
       serverMessage ??
       switch (this) {
-        OfflineFailure() => "Brak połączenia z internetem",
-        TimeoutFailure() => "Przekroczono czas oczekiwania",
-        ServerUnavailableFailure() => "Serwer jest niedostępny",
-        MaintenanceFailure() => "Przerwa techniczna",
-        ThrottledFailure() => "Zbyt wiele prób",
-        UnauthorizedFailure() => "Sesja wygasła",
-        ForbiddenFailure() => "Brak dostępu",
-        NotFoundFailure() => "Nie znaleziono zasobu",
-        ConflictFailure() => "Konflikt danych",
-        ValidationFailure() => "Nieprawidłowe dane",
+        OfflineFailure() => l10n.apiFailureOffline,
+        TimeoutFailure() => l10n.apiFailureTimeout,
+        ServerUnavailableFailure() => l10n.apiFailureServerUnavailable,
+        MaintenanceFailure() => l10n.apiFailureMaintenance,
+        ThrottledFailure() => l10n.apiFailureThrottled,
+        UnauthorizedFailure() => l10n.apiFailureUnauthorized,
+        ForbiddenFailure() => l10n.apiFailureForbidden,
+        NotFoundFailure() => l10n.apiFailureNotFound,
+        ConflictFailure() => l10n.apiFailureConflict,
+        ValidationFailure() => l10n.apiFailureValidation,
       };
 }
 

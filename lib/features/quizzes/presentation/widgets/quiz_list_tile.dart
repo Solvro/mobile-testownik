@@ -8,12 +8,12 @@ import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/surface_card.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../domain/entities/quiz.dart";
 
 class QuizListTile extends StatelessWidget {
   const QuizListTile({super.key, required this.quiz, required this.onTap, required this.onMenuTap, this.onLongPress});
 
-  final MockQuizRow quiz;
+  final Quiz quiz;
   final VoidCallback onTap;
   final VoidCallback onMenuTap;
   final VoidCallback? onLongPress;
@@ -58,7 +58,7 @@ class QuizListTile extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              quiz.meta,
+                              quiz.meta ?? "",
                               style: AppTypography.captionRegular,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -66,7 +66,7 @@ class QuizListTile extends StatelessWidget {
                         ],
                       )
                     else
-                      Text(quiz.meta, style: AppTypography.captionRegular),
+                      Text(quiz.meta ?? "", style: AppTypography.captionRegular),
                   ],
                 ),
               ),
