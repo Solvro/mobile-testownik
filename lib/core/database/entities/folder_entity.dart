@@ -14,6 +14,7 @@ class FolderEntity {
   String? parentLocalId;
   @Index()
   String? parentServerId;
+  int quizzesCount;
   String folderType;
   @Property(type: PropertyType.date)
   DateTime createdAt;
@@ -26,6 +27,7 @@ class FolderEntity {
     required this.name,
     this.parentLocalId,
     this.parentServerId,
+    this.quizzesCount = 0,
     this.folderType = "regular",
     required this.createdAt,
     required this.syncStatus,
