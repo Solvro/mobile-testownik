@@ -62,6 +62,14 @@ void runLocalSourcesContract(LocalSources Function() sources) {
       expect((await folders.readAll()).map((f) => f.localId), ["f-1"]);
     });
 
+    test("replaceAll removes folders missing from the new list", () async {
+      final folders = sources().folders;
+      await folders.upsertAll([testFolder("f-1"), testFolder("f-2"), testFolder("f-3")]);
+      await folders.replaceAll([testFolder("f-1"), testFolder("f-2")]);
+
+      expect((await folders.readAll()).map((f) => f.localId).toList(), ["f-1", "f-2"]);
+    });
+
     test("watchAll emits current state, then every change", () async {
       final folders = sources().folders;
       await folders.upsert(testFolder("f-1"));

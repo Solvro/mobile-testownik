@@ -91,4 +91,14 @@ final class ObjectBoxFoldersLocalSource implements FoldersLocalSource {
   Stream<List<LocalFolder>> watchAll() {
     return _store.folders.query().watch(triggerImmediately: true).map((query) => query.find().map(_toDomain).toList());
   }
+
+  @override
+  Future<void> replaceAll(List<LocalFolder> folders) async {
+    _store.store.runInTransaction(TxMode.write, () {
+      _store.folders.removeAll();
+      for (final folder in folders) {
+        _store.folders.put(_toEntity(folder));
+      }
+    });
+  }
 }
