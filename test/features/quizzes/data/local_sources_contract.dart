@@ -6,9 +6,18 @@ import "package:mobile_testownik/features/quizzes/data/quizzes_local_source.dart
 
 typedef LocalSources = ({FoldersLocalSource folders, QuizMetaLocalSource meta, QuizzesLocalSource quizzes});
 
-LocalFolder testFolder(String localId, {String name = "Math", int quizzesCount = 0, String? serverId}) => LocalFolder(
+LocalFolder testFolder(
+  String localId, {
+  String name = "Math",
+  int quizzesCount = 0,
+  String? serverId,
+  String? parentLocalId,
+  String folderType = "regular",
+}) => LocalFolder(
   localId: localId,
   serverId: serverId,
+  parentLocalId: parentLocalId,
+  folderType: folderType,
   name: name,
   quizzesCount: quizzesCount,
   createdAt: DateTime(2026, 2, 14),
