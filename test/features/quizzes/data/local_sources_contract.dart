@@ -6,8 +6,23 @@ import "package:mobile_testownik/features/quizzes/data/quizzes_local_source.dart
 
 typedef LocalSources = ({FoldersLocalSource folders, QuizMetaLocalSource meta, QuizzesLocalSource quizzes});
 
-LocalFolder testFolder(String localId, {String name = "Math", String? serverId}) =>
-    LocalFolder(localId: localId, serverId: serverId, name: name, createdAt: DateTime(2026, 2, 14), syncStatus: 0);
+LocalFolder testFolder(
+  String localId, {
+  String name = "Math",
+  int quizzesCount = 0,
+  String? serverId,
+  String? parentLocalId,
+  String folderType = "regular",
+}) => LocalFolder(
+  localId: localId,
+  serverId: serverId,
+  parentLocalId: parentLocalId,
+  folderType: folderType,
+  name: name,
+  quizzesCount: quizzesCount,
+  createdAt: DateTime(2026, 2, 14),
+  syncStatus: 0,
+);
 
 LocalQuiz testQuiz(
   String serverId, {
@@ -60,6 +75,21 @@ void runLocalSourcesContract(LocalSources Function() sources) {
 
       await expectLater(folders.upsertAll([testFolder("f-2"), testFolder("f-3", serverId: "s-1")]), throwsA(anything));
       expect((await folders.readAll()).map((f) => f.localId), ["f-1"]);
+    });
+
+    test("replaceAll removes folders missing from the new list", () async {
+      final folders = sources().folders;
+      await folders.upsertAll([testFolder("f-1"), testFolder("f-2"), testFolder("f-3")]);
+      await folders.replaceAll([testFolder("f-1"), testFolder("f-2")]);
+
+      expect((await folders.readAll()).map((f) => f.localId).toList(), ["f-1", "f-2"]);
+    });
+
+    test("upsert keeps quizzesCount", () async {
+      final folders = sources().folders;
+      await folders.upsert(testFolder("f-1", serverId: "s-1", quizzesCount: 3));
+
+      expect((await folders.readByLocalId("f-1"))?.quizzesCount, 3);
     });
 
     test("watchAll emits current state, then every change", () async {

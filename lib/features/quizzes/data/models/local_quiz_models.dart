@@ -8,6 +8,7 @@ final class LocalFolder {
     required this.name,
     this.parentLocalId,
     this.parentServerId,
+    this.quizzesCount = 0,
     this.folderType = "regular",
     required this.createdAt,
     required this.syncStatus,
@@ -18,6 +19,7 @@ final class LocalFolder {
   final String name;
   final String? parentLocalId;
   final String? parentServerId;
+  final int quizzesCount;
   final String folderType;
   final DateTime createdAt;
   final int syncStatus;

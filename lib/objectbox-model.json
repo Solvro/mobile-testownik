@@ -59,7 +59,7 @@
     },
     {
       "id": "2:8999972688897024230",
-      "lastPropertyId": "9:169582736456410062",
+      "lastPropertyId": "10:7412170278594540840",
       "name": "FolderEntity",
       "properties": [
         {
@@ -114,6 +114,11 @@
         {
           "id": "9:169582736456410062",
           "name": "syncStatus",
+          "type": 6
+        },
+        {
+          "id": "10:7412170278594540840",
+          "name": "quizzesCount",
           "type": 6
         }
       ],

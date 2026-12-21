@@ -1,0 +1,30 @@
+import "package:flutter_test/flutter_test.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:mobile_testownik/features/quizzes/data/folders_providers.dart";
+import "package:mobile_testownik/features/quizzes/data/in_memory_folders_local_source.dart";
+import "package:mobile_testownik/features/quizzes/data/quizzes_local_source_providers.dart";
+
+import "cached_folders_repository_test.dart";
+import "local_sources_contract.dart";
+
+void main() {
+  test("rootFoldersProvider updates after refresh", () async {
+    final remote = FakeFoldersRemoteSource();
+    remote.folders = [testFolder("f-1"), testFolder("f-2", parentLocalId: "f-1")];
+
+    final container = ProviderContainer.test(
+      overrides: [
+        foldersLocalSourceProvider.overrideWithValue(InMemoryFoldersLocalSource()),
+        foldersRemoteSourceProvider.overrideWithValue(remote),
+      ],
+    );
+
+    container.listen(rootFoldersProvider, (previous, next) {});
+
+    await container.read(foldersRepositoryProvider).refresh();
+    await pumpEventQueue();
+
+    final folders = container.read(rootFoldersProvider).requireValue;
+    expect(folders.map((f) => f.id).toList(), ["f-2"]);
+  });
+}

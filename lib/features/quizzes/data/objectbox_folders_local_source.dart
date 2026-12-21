@@ -16,6 +16,7 @@ final class ObjectBoxFoldersLocalSource implements FoldersLocalSource {
       name: entity.name,
       parentLocalId: entity.parentLocalId,
       parentServerId: entity.parentServerId,
+      quizzesCount: entity.quizzesCount,
       folderType: entity.folderType,
       createdAt: entity.createdAt,
       syncStatus: entity.syncStatus,
@@ -30,6 +31,7 @@ final class ObjectBoxFoldersLocalSource implements FoldersLocalSource {
       name: folder.name,
       parentLocalId: folder.parentLocalId,
       parentServerId: folder.parentServerId,
+      quizzesCount: folder.quizzesCount,
       folderType: folder.folderType,
       createdAt: folder.createdAt,
       syncStatus: folder.syncStatus,
@@ -90,5 +92,15 @@ final class ObjectBoxFoldersLocalSource implements FoldersLocalSource {
   @override
   Stream<List<LocalFolder>> watchAll() {
     return _store.folders.query().watch(triggerImmediately: true).map((query) => query.find().map(_toDomain).toList());
+  }
+
+  @override
+  Future<void> replaceAll(List<LocalFolder> folders) async {
+    _store.store.runInTransaction(TxMode.write, () {
+      _store.folders.removeAll();
+      for (final folder in folders) {
+        _store.folders.put(_toEntity(folder));
+      }
+    });
   }
 }

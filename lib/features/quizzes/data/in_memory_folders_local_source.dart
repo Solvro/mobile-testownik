@@ -48,4 +48,12 @@ final class InMemoryFoldersLocalSource implements FoldersLocalSource {
   Stream<List<LocalFolder>> watchAll() => watchChanges(_changes.stream, _snapshot);
 
   Future<void> dispose() => _changes.close();
+
+  @override
+  Future<void> replaceAll(List<LocalFolder> folders) async {
+    final updated = {for (final folder in folders) folder.localId: folder};
+    _checkUniqueServerIds(updated.values);
+    _folders = updated;
+    _changes.add(null);
+  }
 }

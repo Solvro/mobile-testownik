@@ -12,4 +12,6 @@ abstract interface class FoldersLocalSource {
   Future<void> upsertAll(List<LocalFolder> folders);
 
   Future<void> delete(String localId);
+
+  Future<void> replaceAll(List<LocalFolder> folders);
 }
