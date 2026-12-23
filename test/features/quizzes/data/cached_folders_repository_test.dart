@@ -73,4 +73,23 @@ void main() {
     final folder = await repository.watchFolder("missing").first;
     expect(folder, null);
   });
+
+  test("watchSubFolders returns direct subfolders of the given folder", () async {
+    final remote = FakeFoldersRemoteSource();
+    final local = InMemoryFoldersLocalSource();
+    final repository = CachedFoldersRepository(local, remote);
+
+    await local.upsertAll([
+      testFolder("f-1"),
+      testFolder("f-2", parentLocalId: "f-1"),
+      testFolder("f-2a", parentLocalId: "f-2"),
+      testFolder("f-2b", parentLocalId: "f-2"),
+      testFolder("f-2c", parentLocalId: "f-2", folderType: "archive"),
+      testFolder("f-3", parentLocalId: "f-1"),
+      testFolder("f-2ba", parentLocalId: "f-2b"),
+    ]);
+
+    final folders = await repository.watchSubFolders("f-2").first;
+    expect(folders.map((f) => f.id).toList(), ["f-2a", "f-2b", "f-2c"]);
+  });
 }
