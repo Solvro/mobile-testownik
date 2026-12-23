@@ -1,8 +1,13 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:mobile_testownik/app/app.dart";
+import "package:mobile_testownik/features/quizzes/data/in_memory_folders_local_source.dart";
+import "package:mobile_testownik/features/quizzes/data/quizzes_local_source_providers.dart";
+
+import "features/quizzes/data/local_sources_contract.dart";
 
 void main() {
   setUpAll(() {
@@ -15,7 +20,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const TestownikApp());
+    final local = InMemoryFoldersLocalSource();
+    await local.upsertAll([
+      testFolder("f-1", name: "Moje Quizy"),
+      testFolder("f-1a", name: "Semestr 1", parentLocalId: "f-1"),
+    ]);
+
+    await tester.pumpWidget(
+      ProviderScope(overrides: [foldersLocalSourceProvider.overrideWithValue(local)], child: const TestownikApp()),
+    );
+
     await tester.pumpAndSettle();
 
     expect(find.text("Testownik"), findsOneWidget);

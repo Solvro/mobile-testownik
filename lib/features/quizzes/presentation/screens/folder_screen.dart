@@ -11,13 +11,14 @@ import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/gradient_scaffold_background.dart";
 import "../../../study/presentation/screens/quiz_question_screen.dart";
 import "../../data/quizzes_mock_data.dart";
+import "../../domain/folder.dart";
 import "../widgets/quiz_list_tile.dart";
 import "../widgets/quiz_mode_sheet.dart";
 
 class FolderScreen extends StatelessWidget {
   const FolderScreen({super.key, required this.folder, required this.onBack});
 
-  final MockFolderItem folder;
+  final Folder folder;
   final VoidCallback onBack;
 
   void _openQuiz(BuildContext context, String title) {
@@ -107,7 +108,7 @@ class FolderScreen extends StatelessWidget {
                       children: [
                         Text(folder.name, style: AppTypography.heading),
                         Text(
-                          folder.detailsMeta,
+                          "Quizy: ${folder.quizzesCount} · Podfoldery: ${folder.subfoldersCount}",
                           style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
                         ),
                       ],

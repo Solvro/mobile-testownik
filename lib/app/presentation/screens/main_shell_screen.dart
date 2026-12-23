@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 
 import "../../../features/account/presentation/screens/account_screen.dart";
 import "../../../features/grades/presentation/screens/grades_screen.dart";
-import "../../../features/quizzes/data/quizzes_mock_data.dart";
+import "../../../features/quizzes/domain/folder.dart";
 import "../../../features/quizzes/presentation/screens/folder_screen.dart";
 import "../../../features/quizzes/presentation/screens/quizzes_screen.dart";
 import "../widgets/app_bottom_nav_bar.dart";
@@ -18,7 +18,7 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   late int _currentIndex = widget.initialIndex;
-  MockFolderItem? _openedFolder;
+  Folder? _openedFolder;
 
   void _onSelectTab(int index) {
     setState(() {
@@ -30,7 +30,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     });
   }
 
-  void _openFolder(MockFolderItem folder) {
+  void _openFolder(Folder folder) {
     setState(() {
       _openedFolder = folder;
     });
