@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
@@ -9,24 +10,22 @@ import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_shadows.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/gradient_scaffold_background.dart";
-import "../../../study/presentation/screens/quiz_question_screen.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../../../core/widgets/surface_card.dart";
+import "../../data/folders_providers.dart";
 import "../../domain/folder.dart";
-import "../widgets/quiz_list_tile.dart";
-import "../widgets/quiz_mode_sheet.dart";
+import "../widgets/folder_list_tile.dart";
 
-class FolderScreen extends StatelessWidget {
-  const FolderScreen({super.key, required this.folder, required this.onBack});
+class FolderScreen extends ConsumerWidget {
+  const FolderScreen({super.key, required this.folder, required this.onBack, required this.onOpenFolder});
 
   final Folder folder;
   final VoidCallback onBack;
-
-  void _openQuiz(BuildContext context, String title) {
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: title))));
-  }
+  final ValueChanged<Folder> onOpenFolder;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subFolders = ref.watch(subFoldersProvider(folder.id));
+
     return GradientScaffoldBackground(
       child: SafeArea(
         bottom: false,
@@ -144,19 +143,23 @@ class FolderScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // MOCK DATA
-              for (int i = 0; i < QuizzesMockData.folderQuizzes.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
-                QuizListTile(
-                  quiz: QuizzesMockData.folderQuizzes[i],
-                  onTap: () => _openQuiz(context, QuizzesMockData.folderQuizzes[i].title),
-                  onMenuTap: () => showQuizModeSheet(
-                    context,
-                    quizTitle: QuizzesMockData.folderQuizzes[i].title,
-                    quizMeta: QuizzesMockData.folderQuizzes[i].sheetMeta,
+              SurfaceCard(
+                child: subFolders.when(
+                  data: (folders) => Column(
+                    children: [
+                      for (int i = 0; i < folders.length; i++)
+                        FolderListTile(
+                          folder: folders[i],
+                          showDivider: i < folders.length - 1,
+                          onTap: () => onOpenFolder(folders[i]),
+                        ),
+                    ],
                   ),
+                  // Temporary loading and error states, to be replaced with the E2 skeleton and error view.
+                  error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
+                  loading: () => const CircularProgressIndicator(),
                 ),
-              ],
+              ),
             ],
           ),
         ),

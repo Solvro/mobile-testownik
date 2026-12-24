@@ -58,7 +58,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           index: _currentIndex,
           children: [
             if (_openedFolder != null)
-              FolderScreen(folder: _openedFolder!, onBack: _closeFolder)
+              FolderScreen(folder: _openedFolder!, onBack: _closeFolder, onOpenFolder: _openFolder)
             else
               QuizzesScreen(onOpenFolder: _openFolder),
             const GradesScreen(),
