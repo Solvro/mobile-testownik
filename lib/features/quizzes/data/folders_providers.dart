@@ -27,3 +27,7 @@ final rootFoldersProvider = StreamProvider<List<Folder>>((ref) {
 final subFoldersProvider = StreamProvider.autoDispose.family<List<Folder>, String>((ref, parentFolderId) {
   return ref.watch(foldersRepositoryProvider).watchSubFolders(parentFolderId);
 });
+
+final folderByTypeProvider = StreamProvider.autoDispose.family<Folder?, String>((ref, folderType) {
+  return ref.watch(foldersRepositoryProvider).watchFolderByType(folderType);
+});

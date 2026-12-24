@@ -46,4 +46,23 @@ void main() {
     final folders = container.read(subFoldersProvider("f-2")).requireValue;
     expect(folders.map((f) => f.id).toList(), ["f-2a"]);
   });
+
+  test("folderByTypeProvider returns the archive folder after refresh", () async {
+    final remote = FakeFoldersRemoteSource();
+    remote.folders = [testFolder("f-1"), testFolder("f-archive", folderType: "archive")];
+
+    final container = ProviderContainer.test(
+      overrides: [
+        foldersLocalSourceProvider.overrideWithValue(InMemoryFoldersLocalSource()),
+        foldersRemoteSourceProvider.overrideWithValue(remote),
+      ],
+    );
+
+    container.listen(folderByTypeProvider("archive"), (previous, next) {});
+    await container.read(foldersRepositoryProvider).refresh();
+    await pumpEventQueue();
+
+    final folder = container.read(folderByTypeProvider("archive")).requireValue;
+    expect(folder?.id, "f-archive");
+  });
 }
