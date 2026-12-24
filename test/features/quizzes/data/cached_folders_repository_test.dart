@@ -92,4 +92,38 @@ void main() {
     final folders = await repository.watchSubFolders("f-2").first;
     expect(folders.map((f) => f.id).toList(), ["f-2a", "f-2b", "f-2c"]);
   });
+
+  test("watchFolderByType returns archive id", () async {
+    final remote = FakeFoldersRemoteSource();
+    final local = InMemoryFoldersLocalSource();
+    final repository = CachedFoldersRepository(local, remote);
+
+    await local.upsertAll([
+      testFolder("f-1"),
+      testFolder("f-2", parentLocalId: "f-1"),
+      testFolder("f-3", parentLocalId: "f-1"),
+      testFolder("f-4", parentLocalId: "f-1", folderType: "archive"),
+      testFolder("f-5", parentLocalId: "f-1"),
+    ]);
+
+    final folder = await repository.watchFolderByType("archive").first;
+    expect(folder?.id, "f-4");
+  });
+
+  test("watchFolderByType returns null when there is no folder of the given type", () async {
+    final remote = FakeFoldersRemoteSource();
+    final local = InMemoryFoldersLocalSource();
+    final repository = CachedFoldersRepository(local, remote);
+
+    await local.upsertAll([
+      testFolder("f-1"),
+      testFolder("f-2", parentLocalId: "f-1"),
+      testFolder("f-3", parentLocalId: "f-1"),
+      testFolder("f-4", parentLocalId: "f-1", folderType: "archive"),
+      testFolder("f-5", parentLocalId: "f-1"),
+    ]);
+
+    final folder = await repository.watchFolderByType("trash").first;
+    expect(folder, isNull);
+  });
 }
