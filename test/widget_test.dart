@@ -4,9 +4,11 @@ import "package:google_fonts/google_fonts.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:mobile_testownik/app/app.dart";
+import "package:mobile_testownik/features/quizzes/data/folders_providers.dart";
 import "package:mobile_testownik/features/quizzes/data/in_memory_folders_local_source.dart";
 import "package:mobile_testownik/features/quizzes/data/quizzes_local_source_providers.dart";
 
+import "features/quizzes/data/cached_folders_repository_test.dart";
 import "features/quizzes/data/local_sources_contract.dart";
 
 void main() {
@@ -20,14 +22,22 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final local = InMemoryFoldersLocalSource();
-    await local.upsertAll([
+    final serverFolders = [
       testFolder("f-1", name: "Moje Quizy"),
       testFolder("f-1a", name: "Semestr 1", parentLocalId: "f-1"),
-    ]);
+    ];
+    final local = InMemoryFoldersLocalSource();
+    await local.upsertAll(serverFolders);
+    final remote = FakeFoldersRemoteSource()..folders = serverFolders;
 
     await tester.pumpWidget(
-      ProviderScope(overrides: [foldersLocalSourceProvider.overrideWithValue(local)], child: const TestownikApp()),
+      ProviderScope(
+        overrides: [
+          foldersLocalSourceProvider.overrideWithValue(local),
+          foldersRemoteSourceProvider.overrideWithValue(remote),
+        ],
+        child: const TestownikApp(),
+      ),
     );
 
     await tester.pumpAndSettle();

@@ -33,6 +33,8 @@ class QuizzesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folders = ref.watch(rootFoldersProvider);
+    // Starts the first folder download once per account; the result is not needed here.
+    ref.watch(initialFoldersRefreshProvider);
 
     return GradientScaffoldBackground(
       child: SafeArea(

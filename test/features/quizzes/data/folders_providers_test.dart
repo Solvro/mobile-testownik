@@ -65,4 +65,22 @@ void main() {
     final folder = container.read(folderByTypeProvider("archive")).requireValue;
     expect(folder?.id, "f-archive");
   });
+
+  test("initialFoldersRefreshProvider downloads folders into the local database", () async {
+    final remote = FakeFoldersRemoteSource();
+    remote.folders = [testFolder("f-1"), testFolder("f-2", parentLocalId: "f-1")];
+    final local = InMemoryFoldersLocalSource();
+
+    final container = ProviderContainer.test(
+      overrides: [
+        foldersLocalSourceProvider.overrideWithValue(local),
+        foldersRemoteSourceProvider.overrideWithValue(remote),
+      ],
+    );
+
+    await container.read(initialFoldersRefreshProvider.future);
+
+    final folders = await local.readAll();
+    expect(folders.map((f) => f.localId).toList(), ["f-1", "f-2"]);
+  });
 }
