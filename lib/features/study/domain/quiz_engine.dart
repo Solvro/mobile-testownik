@@ -255,12 +255,7 @@ final class QuizEngine {
     final selectedIds = _uniqueIds(selectedAnswers);
     final correctIds = _correctAnswerIds(question);
     final isCorrect = _matchesCorrectAnswers(selectedIds, correctIds);
-    return _recordAnswer(
-      question,
-      selectedAnswerIds: selectedIds,
-      correctAnswerIds: correctIds,
-      isCorrect: isCorrect,
-    );
+    return _recordAnswer(question, selectedAnswerIds: selectedIds, correctAnswerIds: correctIds, isCorrect: isCorrect);
   }
 
   AnswerCheckResult recordOutcome(String questionId, {required bool isCorrect}) {

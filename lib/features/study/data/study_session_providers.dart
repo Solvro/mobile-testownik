@@ -49,9 +49,10 @@ StudyQuestionType _questionTypeFromLocal(LocalQuestion question) {
     "multiple_choice" || "multiple" => StudyQuestionType.multipleChoice,
     "true_false" => StudyQuestionType.trueFalse,
     "open" => StudyQuestionType.open,
-    _ => question.answers.where((answer) => answer.isCorrect).length > 1
-        ? StudyQuestionType.multipleChoice
-        : StudyQuestionType.singleChoice,
+    _ =>
+      question.answers.where((answer) => answer.isCorrect).length > 1
+          ? StudyQuestionType.multipleChoice
+          : StudyQuestionType.singleChoice,
   };
 }
 

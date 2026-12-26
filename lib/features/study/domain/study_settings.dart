@@ -54,11 +54,6 @@ final class StudySettings {
   }
 
   @override
-  int get hashCode => Object.hash(
-    randomOrder,
-    repeatWrongAnswers,
-    initialRepetitions,
-    wrongAnswerRepetitions,
-    maxQuestionRepetitions,
-  );
+  int get hashCode =>
+      Object.hash(randomOrder, repeatWrongAnswers, initialRepetitions, wrongAnswerRepetitions, maxQuestionRepetitions);
 }

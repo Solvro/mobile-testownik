@@ -17,8 +17,7 @@ StudyQuestion buildSingleChoiceQuestion(String id, {int answerCount = 4, int cor
     id: id,
     text: "Question $id",
     answers: <StudyAnswer>[
-      for (var i = 0; i < answerCount; i++)
-        StudyAnswer(id: "$id-a$i", text: "Answer $i", isCorrect: i == correctIndex),
+      for (var i = 0; i < answerCount; i++) StudyAnswer(id: "$id-a$i", text: "Answer $i", isCorrect: i == correctIndex),
     ],
   );
 }
