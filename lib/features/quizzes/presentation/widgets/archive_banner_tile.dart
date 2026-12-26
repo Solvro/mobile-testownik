@@ -1,4 +1,7 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
@@ -22,12 +25,15 @@ class ArchiveBannerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        unawaited(HapticFeedback.lightImpact());
+        onTap();
+      },
       child: DashedBorderContainer(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: AppColors.mutedForeground),
+            Icon(icon, size: 18, color: AppColors.mutedForeground, semanticLabel: title),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
