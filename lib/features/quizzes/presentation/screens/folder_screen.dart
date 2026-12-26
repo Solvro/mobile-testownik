@@ -29,138 +29,142 @@ class FolderScreen extends ConsumerWidget {
     return GradientScaffoldBackground(
       child: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      unawaited(HapticFeedback.lightImpact());
-                      onBack();
-                    },
-                    behavior: HitTestBehavior.opaque,
-                    child: SizedBox(
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(foldersRepositoryProvider).refresh(),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        unawaited(HapticFeedback.lightImpact());
+                        onBack();
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        height: 40,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              LucideIcons.chevronLeft,
+                              size: 20,
+                              color: AppColors.accentForeground,
+                              semanticLabel: "Wróć do quizów",
+                            ),
+                            const SizedBox(width: 2),
+                            Text("Quizy", style: AppTypography.label.copyWith(color: AppColors.accentForeground)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 40,
                       height: 40,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      child: IconButton(
+                        tooltip: "Więcej opcji",
+                        onPressed: () {
+                          unawaited(HapticFeedback.lightImpact());
+                        },
+                        icon: const Icon(
+                          LucideIcons.ellipsisVertical,
+                          size: 18,
+                          color: AppColors.foreground,
+                          semanticLabel: "Więcej opcji",
+                        ),
+                        padding: EdgeInsets.zero,
+                        style: IconButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        borderRadius: BorderRadius.circular(AppRadii.xl),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        LucideIcons.folder,
+                        size: 24,
+                        color: AppColors.accentForeground,
+                        semanticLabel: "Folder",
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
-                            LucideIcons.chevronLeft,
-                            size: 20,
-                            color: AppColors.accentForeground,
-                            semanticLabel: "Wróć do quizów",
+                          Text(folder.name, style: AppTypography.heading),
+                          Text(
+                            "Quizy: ${folder.quizzesCount} · Podfoldery: ${folder.subfoldersCount}",
+                            style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
                           ),
-                          const SizedBox(width: 2),
-                          Text("Quizy", style: AppTypography.label.copyWith(color: AppColors.accentForeground)),
                         ],
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppShadows.xs,
                   ),
-                  SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: IconButton(
-                      tooltip: "Więcej opcji",
-                      onPressed: () {
-                        unawaited(HapticFeedback.lightImpact());
-                      },
-                      icon: const Icon(
-                        LucideIcons.ellipsisVertical,
-                        size: 18,
-                        color: AppColors.foreground,
-                        semanticLabel: "Więcej opcji",
+                  child: TextField(
+                    style: AppTypography.body,
+                    decoration: InputDecoration(
+                      hintText: "Szukaj w folderze",
+                      hintStyle: AppTypography.body.copyWith(color: AppColors.mutedForeground.withValues(alpha: 0.7)),
+                      prefixIcon: const Icon(
+                        LucideIcons.search,
+                        size: 16,
+                        color: AppColors.mutedForeground,
+                        semanticLabel: "Szukaj",
                       ),
-                      padding: EdgeInsets.zero,
-                      style: IconButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.md)),
-                      ),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 40),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: AppColors.accent,
-                      borderRadius: BorderRadius.circular(AppRadii.xl),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      LucideIcons.folder,
-                      size: 24,
-                      color: AppColors.accentForeground,
-                      semanticLabel: "Folder",
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                const SizedBox(height: 20),
+                SurfaceCard(
+                  child: subFolders.when(
+                    data: (folders) => Column(
                       children: [
-                        Text(folder.name, style: AppTypography.heading),
-                        Text(
-                          "Quizy: ${folder.quizzesCount} · Podfoldery: ${folder.subfoldersCount}",
-                          style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
-                        ),
+                        for (int i = 0; i < folders.length; i++)
+                          FolderListTile(
+                            folder: folders[i],
+                            showDivider: i < folders.length - 1,
+                            onTap: () => onOpenFolder(folders[i]),
+                          ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(AppRadii.md),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: AppShadows.xs,
-                ),
-                child: TextField(
-                  style: AppTypography.body,
-                  decoration: InputDecoration(
-                    hintText: "Szukaj w folderze",
-                    hintStyle: AppTypography.body.copyWith(color: AppColors.mutedForeground.withValues(alpha: 0.7)),
-                    prefixIcon: const Icon(
-                      LucideIcons.search,
-                      size: 16,
-                      color: AppColors.mutedForeground,
-                      semanticLabel: "Szukaj",
-                    ),
-                    prefixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 40),
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    // Temporary loading and error states, to be replaced with the E2 skeleton and error view.
+                    error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
+                    loading: () => const CircularProgressIndicator(),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              SurfaceCard(
-                child: subFolders.when(
-                  data: (folders) => Column(
-                    children: [
-                      for (int i = 0; i < folders.length; i++)
-                        FolderListTile(
-                          folder: folders[i],
-                          showDivider: i < folders.length - 1,
-                          onTap: () => onOpenFolder(folders[i]),
-                        ),
-                    ],
-                  ),
-                  // Temporary loading and error states, to be replaced with the E2 skeleton and error view.
-                  error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
-                  loading: () => const CircularProgressIndicator(),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
