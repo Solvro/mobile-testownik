@@ -40,13 +40,13 @@ void main() {
       final questions = <StudyQuestion>[for (var i = 0; i < 8; i++) buildSingleChoiceQuestion("q$i", answerCount: 6)];
       final quiz = buildStudyQuiz(questions: questions);
 
-      List<(String, List<String>)> collectOrder(int seed) {
+      List<List<String>> collectOrder(int seed) {
         final engine = QuizEngine(quiz: quiz, seed: seed);
-        final sequence = <(String, List<String>)>[];
+        final sequence = <List<String>>[];
         while (!engine.isFinished) {
           final current = engine.currentQuestion!;
           expect(engine.currentQuestion, current);
-          sequence.add((current.id, <String>[for (final answer in current.answers) answer.id]));
+          sequence.add(<String>[current.id, for (final answer in current.answers) answer.id]);
           engine.check(current.id, <String>["${current.id}-a0"]);
           engine.nextQuestion();
         }
@@ -61,13 +61,13 @@ void main() {
       expect(firstRun, isNot(differentSeedRun));
 
       final originalQuestionIds = <String>[for (final q in questions) q.id];
-      final shuffledQuestionIds = <String>[for (final item in firstRun) item.$1];
+      final shuffledQuestionIds = <String>[for (final item in firstRun) item.first];
       expect(shuffledQuestionIds, isNot(originalQuestionIds));
       expect(shuffledQuestionIds.toSet(), originalQuestionIds.toSet());
 
       final hasShuffledAnswers = firstRun.any((item) {
-        final originalAnswerIds = <String>[for (var i = 0; i < 6; i++) "${item.$1}-a$i"];
-        return item.$2.join(",") != originalAnswerIds.join(",");
+        final originalAnswerIds = <String>[for (var i = 0; i < 6; i++) "${item.first}-a$i"];
+        return item.sublist(1).join(",") != originalAnswerIds.join(",");
       });
       expect(hasShuffledAnswers, isTrue);
     });
