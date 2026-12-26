@@ -36,167 +36,171 @@ class QuizzesScreen extends ConsumerWidget {
     return GradientScaffoldBackground(
       child: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Quizy", style: AppTypography.headingLg),
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(AppRadii.md),
-                            border: Border.all(color: AppColors.border),
-                            boxShadow: AppShadows.xs,
-                          ),
-                          child: const Icon(
-                            LucideIcons.search,
-                            size: 18,
-                            color: AppColors.foreground,
-                            semanticLabel: "Szukaj quizów",
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(AppRadii.md),
-                          ),
-                          child: const Icon(
-                            LucideIcons.plus,
-                            size: 18,
-                            color: AppColors.primaryForeground,
-                            semanticLabel: "Dodaj quiz",
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text("Ostatnio uczone", style: AppTypography.sectionTitle),
-              ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
-                child: IntrinsicHeight(
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(foldersRepositoryProvider).refresh(),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // MOCK DATA
-                      for (int i = 0; i < QuizzesMockData.recentQuizzes.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 12),
-                        RecentQuizCard(
-                          quiz: QuizzesMockData.recentQuizzes[i],
-                          onTap: () => _openQuiz(context, QuizzesMockData.recentQuizzes[i].title),
-                          onLongPress: () => showQuizModeSheet(
-                            context,
-                            quizTitle: QuizzesMockData.recentQuizzes[i].title,
-                            quizMeta:
-                                "${QuizzesMockData.recentQuizzes[i].subtitle} · ${QuizzesMockData.recentQuizzes[i].masteredPercent}% opanowane",
+                      Text("Quizy", style: AppTypography.headingLg),
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(AppRadii.md),
+                              border: Border.all(color: AppColors.border),
+                              boxShadow: AppShadows.xs,
+                            ),
+                            child: const Icon(
+                              LucideIcons.search,
+                              size: 18,
+                              color: AppColors.foreground,
+                              semanticLabel: "Szukaj quizów",
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(AppRadii.md),
+                            ),
+                            child: const Icon(
+                              LucideIcons.plus,
+                              size: 18,
+                              color: AppColors.primaryForeground,
+                              semanticLabel: "Dodaj quiz",
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text("Foldery", style: AppTypography.sectionTitle),
-                    const SizedBox(height: 12),
-                    SurfaceCard(
-                      child: folders.when(
-                        data: (rootFolders) => Column(
-                          children: [
-                            for (int i = 0; i < rootFolders.length; i++)
-                              FolderListTile(
-                                folder: rootFolders[i],
-                                showDivider: i < rootFolders.length - 1,
-                                onTap: () => onOpenFolder(rootFolders[i]),
-                              ),
-                          ],
-                        ),
-                        // It's going to be replaced in E2
-                        error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
-                        loading: () => const CircularProgressIndicator(),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text("Ostatnio uczone", style: AppTypography.sectionTitle),
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text("Pozostałe quizy", style: AppTypography.sectionTitle),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                        // MOCK DATA
+                        for (int i = 0; i < QuizzesMockData.recentQuizzes.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 12),
+                          RecentQuizCard(
+                            quiz: QuizzesMockData.recentQuizzes[i],
+                            onTap: () => _openQuiz(context, QuizzesMockData.recentQuizzes[i].title),
+                            onLongPress: () => showQuizModeSheet(
+                              context,
+                              quizTitle: QuizzesMockData.recentQuizzes[i].title,
+                              quizMeta:
+                                  "${QuizzesMockData.recentQuizzes[i].subtitle} · ${QuizzesMockData.recentQuizzes[i].masteredPercent}% opanowane",
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text("Foldery", style: AppTypography.sectionTitle),
+                      const SizedBox(height: 12),
+                      SurfaceCard(
+                        child: folders.when(
+                          data: (rootFolders) => Column(
                             children: [
-                              const Icon(
-                                LucideIcons.layers,
-                                size: 12,
-                                color: AppColors.mutedForeground,
-                                semanticLabel: "Fiszki",
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  "Przytrzymaj, by uczyć się fiszkami",
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.captionRegular,
+                              for (int i = 0; i < rootFolders.length; i++)
+                                FolderListTile(
+                                  folder: rootFolders[i],
+                                  showDivider: i < rootFolders.length - 1,
+                                  onTap: () => onOpenFolder(rootFolders[i]),
                                 ),
-                              ),
                             ],
+                          ),
+                          // It's going to be replaced in E2
+                          error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
+                          loading: () => const CircularProgressIndicator(),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Pozostałe quizy", style: AppTypography.sectionTitle),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  LucideIcons.layers,
+                                  size: 12,
+                                  color: AppColors.mutedForeground,
+                                  semanticLabel: "Fiszki",
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    "Przytrzymaj, by uczyć się fiszkami",
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.captionRegular,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // MOCK DATA
+                      for (int i = 0; i < QuizzesMockData.otherQuizzes.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 8),
+                        QuizListTile(
+                          quiz: QuizzesMockData.otherQuizzes[i],
+                          onTap: () => showQuizModeSheet(
+                            context,
+                            quizTitle: QuizzesMockData.otherQuizzes[i].title,
+                            quizMeta: QuizzesMockData.otherQuizzes[i].sheetMeta,
+                          ),
+                          onMenuTap: () => showQuizModeSheet(
+                            context,
+                            quizTitle: QuizzesMockData.otherQuizzes[i].title,
+                            quizMeta: QuizzesMockData.otherQuizzes[i].sheetMeta,
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 12),
-                    // MOCK DATA
-                    for (int i = 0; i < QuizzesMockData.otherQuizzes.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 8),
-                      QuizListTile(
-                        quiz: QuizzesMockData.otherQuizzes[i],
-                        onTap: () => showQuizModeSheet(
-                          context,
-                          quizTitle: QuizzesMockData.otherQuizzes[i].title,
-                          quizMeta: QuizzesMockData.otherQuizzes[i].sheetMeta,
-                        ),
-                        onMenuTap: () => showQuizModeSheet(
-                          context,
-                          quizTitle: QuizzesMockData.otherQuizzes[i].title,
-                          quizMeta: QuizzesMockData.otherQuizzes[i].sheetMeta,
-                        ),
+                      const SizedBox(height: 28),
+                      const ArchiveBannerTile(
+                        // MOCK DATA
+                        subtitle: QuizzesMockData.archiveSubtitle,
                       ),
                     ],
-                    const SizedBox(height: 28),
-                    const ArchiveBannerTile(
-                      // MOCK DATA
-                      subtitle: QuizzesMockData.archiveSubtitle,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
