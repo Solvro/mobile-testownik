@@ -4,6 +4,7 @@ import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
+import "../../../../core/network/api_failure.dart";
 import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_shadows.dart";
@@ -37,7 +38,14 @@ class QuizzesScreen extends ConsumerWidget {
       child: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          onRefresh: () => ref.read(foldersRepositoryProvider).refresh(),
+          onRefresh: () async {
+            try {
+              await ref.read(foldersRepositoryProvider).refresh();
+            } on ApiFailure catch (failure) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure.displayMessage)));
+            }
+          },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
