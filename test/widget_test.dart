@@ -24,7 +24,9 @@ void main() {
 
     final serverFolders = [
       testFolder("f-1", name: "Moje Quizy"),
-      testFolder("f-1a", name: "Semestr 1", parentLocalId: "f-1"),
+      testFolder("f-1a", name: "Archiwum", parentLocalId: "f-1", folderType: "archive"),
+      testFolder("f-1b", name: "Kosz", parentLocalId: "f-1", folderType: "trash"),
+      testFolder("f-1c", name: "Semestr 1", parentLocalId: "f-1"),
     ];
     final local = InMemoryFoldersLocalSource();
     await local.upsertAll(serverFolders);
@@ -50,6 +52,25 @@ void main() {
     expect(find.text("Ostatnio uczone"), findsOneWidget);
 
     await tester.tap(find.text("Semestr 1"));
+    await tester.pumpAndSettle();
+    expect(find.text("Szukaj w folderze"), findsOneWidget);
+
+    await tester.tap(find.text("Quizy").first);
+    await tester.pumpAndSettle();
+    expect(find.text("Ostatnio uczone"), findsOneWidget);
+
+    await tester.ensureVisible(find.text("Archiwum"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Archiwum"));
+    await tester.pumpAndSettle();
+    expect(find.text("Szukaj w folderze"), findsOneWidget);
+
+    await tester.tap(find.text("Quizy").first);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text("Kosz"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Kosz"));
     await tester.pumpAndSettle();
     expect(find.text("Szukaj w folderze"), findsOneWidget);
 

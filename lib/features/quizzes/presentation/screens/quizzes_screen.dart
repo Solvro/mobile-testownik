@@ -35,6 +35,8 @@ class QuizzesScreen extends ConsumerWidget {
     final folders = ref.watch(rootFoldersProvider);
     // Starts the first folder download once per account; the result is not needed here.
     ref.watch(initialFoldersRefreshProvider);
+    final archiveFolder = ref.watch(folderByTypeProvider("archive")).value;
+    final trashFolder = ref.watch(folderByTypeProvider("trash")).value;
 
     return GradientScaffoldBackground(
       child: SafeArea(
@@ -202,10 +204,22 @@ class QuizzesScreen extends ConsumerWidget {
                         ),
                       ],
                       const SizedBox(height: 28),
-                      const ArchiveBannerTile(
-                        // MOCK DATA
-                        subtitle: QuizzesMockData.archiveSubtitle,
-                      ),
+                      if (archiveFolder != null)
+                        ArchiveBannerTile(
+                          subtitle: "Quizy: ${archiveFolder.quizzesCount}",
+                          title: "Archiwum",
+                          icon: LucideIcons.archive,
+                          onTap: () => onOpenFolder(archiveFolder),
+                        ),
+                      if (trashFolder != null) ...[
+                        if (archiveFolder != null) const SizedBox(height: 8),
+                        ArchiveBannerTile(
+                          subtitle: "Quizy: ${trashFolder.quizzesCount}",
+                          title: "Kosz",
+                          icon: LucideIcons.trash,
+                          onTap: () => onOpenFolder(trashFolder),
+                        ),
+                      ],
                     ],
                   ),
                 ),
