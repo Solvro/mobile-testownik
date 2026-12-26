@@ -57,4 +57,28 @@ final class CachedFoldersRepository implements FoldersRepository {
       quizzesCount: localFolder.quizzesCount,
     );
   }
+
+  @override
+  Stream<List<Folder>> watchSubFolders(String parentFolderId) {
+    return _foldersLocalSource.watchAll().map((allFolders) => _selectSubFolders(allFolders, parentFolderId));
+  }
+
+  List<Folder> _selectSubFolders(List<LocalFolder> allFolders, String parentFolderId) {
+    return allFolders.where((f) => f.parentLocalId == parentFolderId).map((f) => _toFolder(f, allFolders)).toList();
+  }
+
+  @override
+  Stream<Folder?> watchFolderByType(String folderType) {
+    return _foldersLocalSource.watchAll().map((allFolders) => _selectFolderByType(allFolders, folderType));
+  }
+
+  Folder? _selectFolderByType(List<LocalFolder> allFolders, String folderType) {
+    final folder = allFolders.where((f) => f.folderType == folderType).firstOrNull;
+
+    if (folder == null) {
+      return null;
+    }
+
+    return _toFolder(folder, allFolders);
+  }
 }

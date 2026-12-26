@@ -23,3 +23,15 @@ final rootFoldersProvider = StreamProvider<List<Folder>>((ref) {
   final folderRepository = ref.watch(foldersRepositoryProvider);
   return folderRepository.watchRootFolders();
 });
+
+final subFoldersProvider = StreamProvider.autoDispose.family<List<Folder>, String>((ref, parentFolderId) {
+  return ref.watch(foldersRepositoryProvider).watchSubFolders(parentFolderId);
+});
+
+final folderByTypeProvider = StreamProvider.autoDispose.family<Folder?, String>((ref, folderType) {
+  return ref.watch(foldersRepositoryProvider).watchFolderByType(folderType);
+});
+
+final initialFoldersRefreshProvider = FutureProvider<void>((ref) async {
+  await ref.watch(foldersRepositoryProvider).refresh();
+});

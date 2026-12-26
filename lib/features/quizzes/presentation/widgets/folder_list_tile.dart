@@ -7,12 +7,12 @@ import "package:lucide_icons_flutter/lucide_icons.dart";
 import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_typography.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../domain/folder.dart";
 
 class FolderListTile extends StatelessWidget {
   const FolderListTile({super.key, required this.folder, required this.showDivider, required this.onTap});
 
-  final MockFolderItem folder;
+  final Folder folder;
   final bool showDivider;
   final VoidCallback onTap;
 
@@ -48,7 +48,10 @@ class FolderListTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(folder.name, style: AppTypography.label),
-                  Text(folder.quizCountLabel, style: AppTypography.captionRegular),
+                  Text(
+                    "Quizy: ${folder.quizzesCount} · Podfoldery: ${folder.subfoldersCount}",
+                    style: AppTypography.captionRegular,
+                  ),
                 ],
               ),
             ),

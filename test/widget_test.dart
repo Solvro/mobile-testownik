@@ -1,8 +1,15 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:mobile_testownik/app/app.dart";
+import "package:mobile_testownik/features/quizzes/data/folders_providers.dart";
+import "package:mobile_testownik/features/quizzes/data/in_memory_folders_local_source.dart";
+import "package:mobile_testownik/features/quizzes/data/quizzes_local_source_providers.dart";
+
+import "features/quizzes/data/cached_folders_repository_test.dart";
+import "features/quizzes/data/local_sources_contract.dart";
 
 void main() {
   setUpAll(() {
@@ -15,7 +22,26 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const TestownikApp());
+    final serverFolders = [
+      testFolder("f-1", name: "Moje Quizy"),
+      testFolder("f-1a", name: "Archiwum", parentLocalId: "f-1", folderType: "archive"),
+      testFolder("f-1b", name: "Kosz", parentLocalId: "f-1", folderType: "trash"),
+      testFolder("f-1c", name: "Semestr 1", parentLocalId: "f-1"),
+    ];
+    final local = InMemoryFoldersLocalSource();
+    await local.upsertAll(serverFolders);
+    final remote = FakeFoldersRemoteSource()..folders = serverFolders;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          foldersLocalSourceProvider.overrideWithValue(local),
+          foldersRemoteSourceProvider.overrideWithValue(remote),
+        ],
+        child: const TestownikApp(),
+      ),
+    );
+
     await tester.pumpAndSettle();
 
     expect(find.text("Testownik"), findsOneWidget);
@@ -26,6 +52,25 @@ void main() {
     expect(find.text("Ostatnio uczone"), findsOneWidget);
 
     await tester.tap(find.text("Semestr 1"));
+    await tester.pumpAndSettle();
+    expect(find.text("Szukaj w folderze"), findsOneWidget);
+
+    await tester.tap(find.text("Quizy").first);
+    await tester.pumpAndSettle();
+    expect(find.text("Ostatnio uczone"), findsOneWidget);
+
+    await tester.ensureVisible(find.text("Archiwum"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Archiwum"));
+    await tester.pumpAndSettle();
+    expect(find.text("Szukaj w folderze"), findsOneWidget);
+
+    await tester.tap(find.text("Quizy").first);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text("Kosz"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Kosz"));
     await tester.pumpAndSettle();
     expect(find.text("Szukaj w folderze"), findsOneWidget);
 
