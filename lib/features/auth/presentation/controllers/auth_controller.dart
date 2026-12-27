@@ -158,7 +158,7 @@ class AuthController extends _$AuthController {
 
       await _pendingAuthStore.clear(expectedState: pending.state);
 
-      // todo: notify session controller that we're logged in (C6)
+      // TODO(C6): notify session controller that we're logged in
 
       state = const AuthLoginState.success();
     } on DioException {
