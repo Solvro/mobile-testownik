@@ -9,12 +9,12 @@ class TestownikApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ProviderScope(
+    return ProviderScope(
       child: MaterialApp(
         title: "Testownik",
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        home: LoginScreen(),
+        home: const LoginScreen(),
       ),
     );
   }
