@@ -111,21 +111,20 @@ class LoginScreen extends ConsumerWidget {
                       ),
                     ),
                     child: InkWell(
-                      onTap: authState is AuthLoginLoading ? null : () {
-                        unawaited(HapticFeedback.lightImpact());
-                        unawaited(ref.read(authControllerProvider.notifier).startLogin());
-                      },
+                      onTap: authState is AuthLoginLoading
+                          ? null
+                          : () {
+                              unawaited(HapticFeedback.lightImpact());
+                              unawaited(ref.read(authControllerProvider.notifier).startLogin());
+                            },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children:  [
-                          if(authState is AuthLoginLoading) ...[
+                        children: [
+                          if (authState is AuthLoginLoading) ...[
                             const SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.primaryForeground,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryForeground),
                             ),
                             const SizedBox(width: 8),
                           ] else ...[
@@ -141,7 +140,7 @@ class LoginScreen extends ConsumerWidget {
                               style: AppTypography.labelSemiBold.copyWith(color: AppColors.primaryForeground),
                             ),
                           ],
-                      ]
+                        ],
                       ),
                     ),
                   ),
@@ -151,9 +150,7 @@ class LoginScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Text(
                     authState.error.messagePl(),
-                    style: AppTypography.captionRegular.copyWith(
-                      color: AppColors.destructive,
-                    ),
+                    style: AppTypography.captionRegular.copyWith(color: AppColors.destructive),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -167,8 +164,7 @@ class LoginScreen extends ConsumerWidget {
                           height: 18 / 12,
                           decoration: TextDecoration.underline,
                         ),
-                        recognizer: TapGestureRecognizer()
-                          ..onTap = () => _openUrl("https://testownik.solvro.pl/terms")
+                        recognizer: TapGestureRecognizer()..onTap = () => _openUrl("https://testownik.solvro.pl/terms"),
                       ),
                       const TextSpan(text: " i "),
                       TextSpan(
@@ -178,7 +174,7 @@ class LoginScreen extends ConsumerWidget {
                           decoration: TextDecoration.underline,
                         ),
                         recognizer: TapGestureRecognizer()
-                          ..onTap = () => _openUrl("https://testownik.solvro.pl/privacy-policy")
+                          ..onTap = () => _openUrl("https://testownik.solvro.pl/privacy-policy"),
                       ),
                       const TextSpan(text: "."),
                     ],

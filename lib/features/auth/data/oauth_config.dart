@@ -1,13 +1,6 @@
 abstract final class OAuthConfig {
-  static const webUrl = String.fromEnvironment(
-    "WEB_URL",
-    defaultValue: "https://testownik.solvro.pl",
-  );
-  static const apiUrl = String.fromEnvironment(
-    "API_URL",
-    defaultValue: "https://testownik.solvro.pl/api",
-  );
-
+  static const webUrl = "https://testownik.solvro.pl";
+  static const apiUrl = "https://testownik.solvro.pl/api";
   static const clientId = "testownik-mobile";
   static const redirectUri = "testownik://auth";
   static const responseType = "code";

@@ -23,52 +23,33 @@ enum OAuthError {
 
   String messagePl() {
     return switch (this) {
-      OAuthError.noEmail =>
-      'Nie udało się pobrać adresu e-mail z konta USOS.',
-      OAuthError.userBanned =>
-      'Twoje konto zostało zablokowane. Skontaktuj się z administratorem.',
-      OAuthError.notStudent =>
-      'Logowanie jest dostępne wyłącznie dla studentów.',
-      OAuthError.invalidToken =>
-      'Sesja logowania jest nieprawidłowa lub wygasła. Spróbuj ponownie.',
-      OAuthError.authorizationFailed =>
-      'Autoryzacja nie powiodła się. Spróbuj zalogować się ponownie.',
-      OAuthError.usosUnavailable =>
-      'USOS jest tymczasowo niedostępny. Spróbuj ponownie za chwilę.',
-      OAuthError.cancelled =>
-      'Logowanie zostało anulowane.',
-      OAuthError.invalidState =>
-      'Wystąpił błąd weryfikacji sesji logowania. Spróbuj ponownie.',
-      OAuthError.networkError =>
-      'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.',
+      OAuthError.noEmail => "Nie udało się pobrać adresu e-mail z konta USOS.",
+      OAuthError.userBanned => "Twoje konto zostało zablokowane. Skontaktuj się z administratorem.",
+      OAuthError.notStudent => "Logowanie jest dostępne wyłącznie dla studentów.",
+      OAuthError.invalidToken => "Sesja logowania jest nieprawidłowa lub wygasła. Spróbuj ponownie.",
+      OAuthError.authorizationFailed => "Autoryzacja nie powiodła się. Spróbuj zalogować się ponownie.",
+      OAuthError.usosUnavailable => "USOS jest tymczasowo niedostępny. Spróbuj ponownie za chwilę.",
+      OAuthError.cancelled => "Logowanie zostało anulowane.",
+      OAuthError.invalidState => "Wystąpił błąd weryfikacji sesji logowania. Spróbuj ponownie.",
+      OAuthError.networkError => "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
     };
   }
 
   String messageEn() {
     return switch (this) {
-      OAuthError.noEmail =>
-      'Could not retrieve an email address from your USOS account.',
-      OAuthError.userBanned =>
-      'Your account has been suspended. Please contact an administrator.',
-      OAuthError.notStudent =>
-      'Login is available to students only.',
-      OAuthError.invalidToken =>
-      'The login session is invalid or has expired. Please try again.',
-      OAuthError.authorizationFailed =>
-      'Authorization failed. Please try signing in again.',
-      OAuthError.usosUnavailable =>
-      'USOS is temporarily unavailable. Please try again in a moment.',
-      OAuthError.cancelled =>
-      'Login was cancelled.',
-      OAuthError.invalidState =>
-      'Could not verify the login session. Please try again.',
-      OAuthError.networkError =>
-      'Unable to reach the server. Check your connection and try again.',
+      OAuthError.noEmail => "Could not retrieve an email address from your USOS account.",
+      OAuthError.userBanned => "Your account has been suspended. Please contact an administrator.",
+      OAuthError.notStudent => "Login is available to students only.",
+      OAuthError.invalidToken => "The login session is invalid or has expired. Please try again.",
+      OAuthError.authorizationFailed => "Authorization failed. Please try signing in again.",
+      OAuthError.usosUnavailable => "USOS is temporarily unavailable. Please try again in a moment.",
+      OAuthError.cancelled => "Login was cancelled.",
+      OAuthError.invalidState => "Could not verify the login session. Please try again.",
+      OAuthError.networkError => "Unable to reach the server. Check your connection and try again.",
     };
   }
 
-  String messageForLocale(String languageCode) =>
-      languageCode == 'pl' ? messagePl() : messageEn();
+  String messageForLocale(String languageCode) => languageCode == "pl" ? messagePl() : messageEn();
 }
 
 sealed class AuthLoginState {
@@ -123,10 +104,7 @@ class AuthController extends _$AuthController {
     final pending = await _pendingAuthStore.begin();
     final authUri = _buildAuthUri(pending);
 
-    final launched = await launchUrl(
-      authUri,
-      mode: LaunchMode.inAppBrowserView,
-    );
+    final launched = await launchUrl(authUri, mode: LaunchMode.inAppBrowserView);
 
     if (!launched) {
       await _pendingAuthStore.clear(expectedState: pending.state);
@@ -144,17 +122,19 @@ class AuthController extends _$AuthController {
   }
 
   Future<void> _handleRedirect(Uri uri) async {
-    final errorParam = uri.queryParameters['error'];
+    final errorParam = uri.queryParameters["error"];
     if (errorParam != null && errorParam.isNotEmpty) {
-      await _pendingAuthStore.clear(expectedState: uri.queryParameters['state']);
+      await _pendingAuthStore.clear(expectedState: uri.queryParameters["state"]);
       state = AuthLoginState.error(_mapOAuthError(errorParam));
       return;
     }
 
     final code = uri.queryParameters["code"];
     final returnedState = uri.queryParameters["state"];
-    if(code == null || code.isEmpty || returnedState == null || returnedState.isEmpty) {
-      state = const AuthLoginState.error(OAuthError.authorizationFailed); // null check added for setting _lastHandledRedirectKey
+    if (code == null || code.isEmpty || returnedState == null || returnedState.isEmpty) {
+      state = const AuthLoginState.error(
+        OAuthError.authorizationFailed,
+      ); // null check added for setting _lastHandledRedirectKey
       return;
     }
 
@@ -171,10 +151,7 @@ class AuthController extends _$AuthController {
     state = const AuthLoginState.loading();
 
     try {
-      final tokens = await _oauthRepository.exchangeCode(
-        code: code,
-        codeVerifier: pending.verifier,
-      );
+      final tokens = await _oauthRepository.exchangeCode(code: code, codeVerifier: pending.verifier);
 
       await _secureStorage.write("access_token", tokens.accessToken);
       await _secureStorage.write("refresh_token", tokens.refreshToken);
@@ -195,13 +172,13 @@ class AuthController extends _$AuthController {
 
   OAuthError _mapOAuthError(String error) {
     return switch (error) {
-      'no_email' => OAuthError.noEmail,
-      'user_banned' => OAuthError.userBanned,
-      'not_student' => OAuthError.notStudent,
-      'invalid_token' => OAuthError.invalidToken,
-      'authorization_failed' => OAuthError.authorizationFailed,
-      'usos_unavailable' => OAuthError.usosUnavailable,
-      'access_denied' || 'cancelled' => OAuthError.cancelled,
+      "no_email" => OAuthError.noEmail,
+      "user_banned" => OAuthError.userBanned,
+      "not_student" => OAuthError.notStudent,
+      "invalid_token" => OAuthError.invalidToken,
+      "authorization_failed" => OAuthError.authorizationFailed,
+      "usos_unavailable" => OAuthError.usosUnavailable,
+      "access_denied" || "cancelled" => OAuthError.cancelled,
       _ => OAuthError.authorizationFailed,
     };
   }

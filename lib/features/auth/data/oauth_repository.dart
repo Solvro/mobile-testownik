@@ -3,10 +3,7 @@ import "package:dio/dio.dart";
 import "oauth_config.dart";
 
 final class OAuthTokens {
-  const OAuthTokens({
-    required this.accessToken,
-    required this.refreshToken,
-  });
+  const OAuthTokens({required this.accessToken, required this.refreshToken});
 
   final String accessToken;
   final String refreshToken;
@@ -17,22 +14,17 @@ class OAuthRepository {
 
   final Dio _dio;
 
-  Future<OAuthTokens> exchangeCode({
-    required String code,
-    required String codeVerifier,
-  }) async {
+  Future<OAuthTokens> exchangeCode({required String code, required String codeVerifier}) async {
     final response = await _dio.post<Map<String, dynamic>>(
-    "${OAuthConfig.apiUrl}/oauth/token/",
-    data: {
-      "grant_type": "authorization_code",
-      "client_id": OAuthConfig.clientId,
-      "redirect_uri": OAuthConfig.redirectUri,
-      "code": code,
-      "code_verifier": codeVerifier,
-    },
-    options: Options(
-      contentType: Headers.formUrlEncodedContentType,
-    ),
+      "${OAuthConfig.apiUrl}/oauth/token/",
+      data: {
+        "grant_type": "authorization_code",
+        "client_id": OAuthConfig.clientId,
+        "redirect_uri": OAuthConfig.redirectUri,
+        "code": code,
+        "code_verifier": codeVerifier,
+      },
+      options: Options(contentType: Headers.formUrlEncodedContentType),
     );
 
     final data = response.data;
@@ -53,9 +45,6 @@ class OAuthRepository {
       throw const FormatException("Invalid token response");
     }
 
-    return OAuthTokens(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-    );
+    return OAuthTokens(accessToken: accessToken, refreshToken: refreshToken);
   }
 }
