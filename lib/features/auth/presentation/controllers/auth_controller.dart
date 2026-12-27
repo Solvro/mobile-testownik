@@ -51,7 +51,7 @@ enum OAuthError {
       OAuthError.userBanned =>
       'Your account has been suspended. Please contact an administrator.',
       OAuthError.notStudent =>
-      'Sign-in is available to students only.',
+      'Login is available to students only.',
       OAuthError.invalidToken =>
       'The login session is invalid or has expired. Please try again.',
       OAuthError.authorizationFailed =>
@@ -59,7 +59,7 @@ enum OAuthError {
       OAuthError.usosUnavailable =>
       'USOS is temporarily unavailable. Please try again in a moment.',
       OAuthError.cancelled =>
-      'Sign-in was cancelled.',
+      'Login was cancelled.',
       OAuthError.invalidState =>
       'Could not verify the login session. Please try again.',
       OAuthError.networkError =>
@@ -133,6 +133,14 @@ class AuthController extends _$AuthController {
       state = const AuthLoginState.error(OAuthError.authorizationFailed);
       return;
     }
+
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    if (state is AuthLoginLoading) {
+      await _pendingAuthStore.clear(expectedState: pending.state);
+
+      state = const AuthLoginState.error(OAuthError.cancelled);
+    }
   }
 
   Future<void> _handleRedirect(Uri uri) async {
@@ -146,7 +154,7 @@ class AuthController extends _$AuthController {
     final code = uri.queryParameters["code"];
     final returnedState = uri.queryParameters["state"];
     if(code == null || code.isEmpty || returnedState == null || returnedState.isEmpty) {
-      state = const AuthLoginState.error(OAuthError.authorizationFailed);
+      state = const AuthLoginState.error(OAuthError.authorizationFailed); // null check added for setting _lastHandledRedirectKey
       return;
     }
 
