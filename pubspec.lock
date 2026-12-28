@@ -345,14 +345,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
-  flat_buffers:
-    dependency: transitive
-    description:
-      name: flat_buffers
-      sha256: "7c1de2d6eb5f3e61e5c50040841109f509deaaf2b12ec0d57b92456d9ea50345"
-      url: "https://pub.dev"
-    source: hosted
-    version: "25.9.23"
   flutter:
     dependency: "direct main"
     description: flutter
@@ -628,26 +620,26 @@ packages:
     dependency: "direct main"
     description:
       name: objectbox
-      sha256: "979f781e4633d8ea7d5ba762b1c4fc8f76f5d0768b8c216ee6e875e837b05976"
+      sha256: c80256a590cf3d3285b50f0ece22e0c68c0f5244785b855018bea22e26d1174d
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0-rc.1"
+    version: "6.0.0-rc.2"
   objectbox_flutter_libs:
     dependency: "direct main"
     description:
       name: objectbox_flutter_libs
-      sha256: "44ba2f9fc483de17f94472613eca500e1efdb3aa848af1cbdf772cc735c21985"
+      sha256: c9c6209040e194cc499c85ef4c2c2c9b1826d9d702e8d1f04824acb52b625324
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0-rc.1"
+    version: "6.0.0-rc.2"
   objectbox_generator:
     dependency: "direct dev"
     description:
       name: objectbox_generator
-      sha256: "68f457b3ee0e5ec5c97cb85ca5df2d9e5be526b037e80e22585ecdf6bee65dcc"
+      sha256: "51e07e8a95e80a27d40a1602b00e82152ea4b7737b7b51013388f7c952ed5126"
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0-rc.1"
+    version: "6.0.0-rc.2"
   objective_c:
     dependency: transitive
     description:
