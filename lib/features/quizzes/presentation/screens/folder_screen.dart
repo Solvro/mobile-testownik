@@ -154,22 +154,26 @@ class FolderScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                SurfaceCard(
-                  child: subFolders.when(
-                    data: (folders) => Column(
-                      children: [
-                        for (int i = 0; i < folders.length; i++)
-                          FolderListTile(
-                            folder: folders[i],
-                            showDivider: i < folders.length - 1,
-                            onTap: () => onOpenFolder(folders[i]),
-                          ),
-                      ],
-                    ),
-                    // Temporary loading and error states, to be replaced with the E2 skeleton and error view.
-                    error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
-                    loading: () => const CircularProgressIndicator(),
-                  ),
+                subFolders.when(
+                  data: (folders) {
+                    if (folders.isEmpty) return const SizedBox.shrink();
+
+                    return SurfaceCard(
+                      child: Column(
+                        children: [
+                          for (int i = 0; i < folders.length; i++)
+                            FolderListTile(
+                              folder: folders[i],
+                              showDivider: i < folders.length - 1,
+                              onTap: () => onOpenFolder(folders[i]),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                  // Temporary loading and error states, to be replaced with the E2 skeleton and error view.
+                  error: (Object error, StackTrace stackTrace) => const Text("Nie udało się wczytać folderów"),
+                  loading: () => const CircularProgressIndicator(),
                 ),
               ],
             ),
