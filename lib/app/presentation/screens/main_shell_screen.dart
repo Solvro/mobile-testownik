@@ -37,6 +37,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 
   void _closeFolder() {
+    if (_openedFolders.isEmpty) return;
     setState(_openedFolders.removeLast);
   }
 
@@ -56,7 +57,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
           index: _currentIndex,
           children: [
             if (_openedFolders.isNotEmpty)
-              FolderScreen(folder: _openedFolders.last, onBack: _closeFolder, onOpenFolder: _openFolder)
+              FolderScreen(
+                key: ValueKey(_openedFolders.last.id),
+                folder: _openedFolders.last,
+                onBack: _closeFolder,
+                onOpenFolder: _openFolder,
+              )
             else
               QuizzesScreen(onOpenFolder: _openFolder),
             const GradesScreen(),
