@@ -50,6 +50,7 @@ dependencies:
   path: ^1.9.1
   dio: ^5.11.1
   hooks_riverpod: ^3.3.2
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
