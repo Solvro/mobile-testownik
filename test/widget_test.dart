@@ -68,7 +68,7 @@ void main() {
     await tester.tap(find.text("Analiza"));
     await tester.pumpAndSettle();
     expect(find.text("Semestr 1"), findsNothing);
-    await local.delete(serverFolders.last.localId);
+    await local.delete("f-1c-1");
     await tester.pumpAndSettle();
     expect(find.text("Semestr 1"), findsOneWidget);
     expect(find.text("Analiza"), findsNothing);
