@@ -26,6 +26,10 @@ class FolderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subFolders = ref.watch(subFoldersProvider(folder.id));
+    final currentFolder = ref.watch(folderProvider(folder.id)).value ?? folder;
+    ref.listen(folderProvider(folder.id), (_, next) {
+      if (next.hasValue && next.value == null) onBack();
+    });
 
     return GradientScaffoldBackground(
       child: SafeArea(
@@ -116,9 +120,9 @@ class FolderScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(folder.name, style: AppTypography.heading),
+                          Text(currentFolder.name, style: AppTypography.heading),
                           Text(
-                            "Quizy: ${folder.quizzesCount} · Podfoldery: ${folder.subfoldersCount}",
+                            "Quizy: ${currentFolder.quizzesCount} · Podfoldery: ${currentFolder.subfoldersCount}",
                             style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
                           ),
                         ],

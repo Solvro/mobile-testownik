@@ -32,6 +32,10 @@ final folderByTypeProvider = StreamProvider.autoDispose.family<Folder?, String>(
   return ref.watch(foldersRepositoryProvider).watchFolderByType(folderType);
 });
 
+final folderProvider = StreamProvider.autoDispose.family<Folder?, String>((ref, folderId) {
+  return ref.watch(foldersRepositoryProvider).watchFolder(folderId);
+});
+
 final initialFoldersRefreshProvider = FutureProvider<void>(retry: (_, _) => null, (ref) async {
   await ref.watch(foldersRepositoryProvider).refresh();
 });
