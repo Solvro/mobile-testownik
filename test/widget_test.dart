@@ -1,8 +1,10 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:mobile_testownik/app/app.dart";
+import "package:mobile_testownik/app/presentation/widgets/app_bottom_nav_bar.dart";
 
 void main() {
   setUpAll(() {
@@ -15,7 +17,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const TestownikApp());
+    await tester.pumpWidget(const ProviderScope(child: TestownikApp(locale: Locale("pl"))));
     await tester.pumpAndSettle();
 
     expect(find.text("Testownik"), findsOneWidget);
@@ -90,5 +92,28 @@ void main() {
     await tester.tap(find.text("Wyloguj się"));
     await tester.pumpAndSettle();
     expect(find.text("Zaloguj się"), findsOneWidget);
+  });
+
+  testWidgets("Localizes app shell labels in Polish and English", (WidgetTester tester) async {
+    Future<void> openShell(Locale locale) async {
+      await tester.pumpWidget(ProviderScope(child: TestownikApp(locale: locale)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Zaloguj się"));
+      await tester.pumpAndSettle();
+    }
+
+    await openShell(const Locale("pl"));
+    var navigation = find.byType(AppBottomNavBar);
+    expect(find.descendant(of: navigation, matching: find.text("Quizy")), findsOneWidget);
+    expect(find.descendant(of: navigation, matching: find.text("Oceny")), findsOneWidget);
+    expect(find.descendant(of: navigation, matching: find.text("Konto")), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await openShell(const Locale("en"));
+    navigation = find.byType(AppBottomNavBar);
+    expect(find.descendant(of: navigation, matching: find.text("Quizzes")), findsOneWidget);
+    expect(find.descendant(of: navigation, matching: find.text("Grades")), findsOneWidget);
+    expect(find.descendant(of: navigation, matching: find.text("Account")), findsOneWidget);
   });
 }

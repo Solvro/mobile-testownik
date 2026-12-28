@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:go_router/go_router.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
@@ -12,12 +13,12 @@ import "../../../../core/widgets/gradient_scaffold_background.dart";
 import "../../data/study_mock_data.dart";
 import "../widgets/flashcard_view.dart";
 import "../widgets/quiz_ai_chat_sheet.dart";
-import "quiz_question_screen.dart";
 
 class FlashcardsScreen extends StatefulWidget {
-  const FlashcardsScreen({super.key, this.title});
+  const FlashcardsScreen({super.key, this.title, this.quizId});
 
   final String? title;
+  final String? quizId;
 
   @override
   State<FlashcardsScreen> createState() => _FlashcardsScreenState();
@@ -80,7 +81,11 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                         tooltip: "Zamknij",
                         onPressed: () {
                           unawaited(HapticFeedback.lightImpact());
-                          Navigator.of(context).pop();
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go("/quizzes");
+                          }
                         },
                         icon: const Icon(
                           LucideIcons.x,
@@ -140,10 +145,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                         tooltip: "Przełącz na tryb quizu",
                         onPressed: () {
                           unawaited(HapticFeedback.lightImpact());
-                          unawaited(
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: deckTitle)),
-                            ),
+                          context.pushReplacementNamed(
+                            "studyQuiz",
+                            pathParameters: {"quizId": widget.quizId ?? deckTitle},
+                            queryParameters: {"title": deckTitle},
                           );
                         },
                         icon: const Icon(

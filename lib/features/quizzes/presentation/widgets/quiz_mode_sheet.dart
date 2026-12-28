@@ -3,16 +3,20 @@ import "dart:ui";
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:go_router/go_router.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_shadows.dart";
 import "../../../../core/theme/app_typography.dart";
-import "../../../study/presentation/screens/flashcards_screen.dart";
-import "../../../study/presentation/screens/quiz_question_screen.dart";
 
-Future<void> showQuizModeSheet(BuildContext context, {required String quizTitle, required String quizMeta}) {
+Future<void> showQuizModeSheet(
+  BuildContext context, {
+  required String quizId,
+  required String quizTitle,
+  required String quizMeta,
+}) {
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -22,7 +26,7 @@ Future<void> showQuizModeSheet(BuildContext context, {required String quizTitle,
     pageBuilder: (dialogContext, _, _) {
       return BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-        child: _QuizModeOverlay(quizTitle: quizTitle, quizMeta: quizMeta),
+        child: _QuizModeOverlay(quizId: quizId, quizTitle: quizTitle, quizMeta: quizMeta),
       );
     },
     transitionBuilder: (_, animation, _, child) {
@@ -41,8 +45,9 @@ Future<void> showQuizModeSheet(BuildContext context, {required String quizTitle,
 enum _StudyMode { quiz, cards }
 
 class _QuizModeOverlay extends StatefulWidget {
-  const _QuizModeOverlay({required this.quizTitle, required this.quizMeta});
+  const _QuizModeOverlay({required this.quizId, required this.quizTitle, required this.quizMeta});
 
+  final String quizId;
   final String quizTitle;
   final String quizMeta;
 
@@ -54,15 +59,13 @@ class _QuizModeOverlayState extends State<_QuizModeOverlay> {
   _StudyMode _mode = _StudyMode.cards;
 
   void _startSelectedMode() {
-    final NavigatorState navigator = Navigator.of(context);
-    navigator.pop();
+    final router = GoRouter.of(context);
+    Navigator.of(context).pop();
     unawaited(
-      navigator.push(
-        MaterialPageRoute<void>(
-          builder: (_) => _mode == _StudyMode.cards
-              ? FlashcardsScreen(title: widget.quizTitle)
-              : QuizQuestionScreen(title: widget.quizTitle),
-        ),
+      router.pushNamed<void>(
+        _mode == _StudyMode.cards ? "studyFlashcards" : "studyQuiz",
+        pathParameters: {"quizId": widget.quizId},
+        queryParameters: {"title": widget.quizTitle},
       ),
     );
   }

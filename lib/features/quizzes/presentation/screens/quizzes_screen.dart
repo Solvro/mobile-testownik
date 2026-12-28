@@ -1,6 +1,8 @@
 import "dart:async";
 
 import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
@@ -9,25 +11,44 @@ import "../../../../core/theme/app_shadows.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/gradient_scaffold_background.dart";
 import "../../../../core/widgets/surface_card.dart";
-import "../../../study/presentation/screens/quiz_question_screen.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../domain/entities/quiz.dart";
+import "../../domain/entities/quiz_folder.dart";
+import "../providers/quizzes_provider.dart";
 import "../widgets/archive_banner_tile.dart";
 import "../widgets/folder_list_tile.dart";
 import "../widgets/quiz_list_tile.dart";
 import "../widgets/quiz_mode_sheet.dart";
 import "../widgets/recent_quiz_card.dart";
 
-class QuizzesScreen extends StatelessWidget {
-  const QuizzesScreen({super.key, required this.onOpenFolder});
+class QuizzesScreen extends ConsumerWidget {
+  const QuizzesScreen({super.key});
 
-  final ValueChanged<MockFolderItem> onOpenFolder;
-
-  void _openQuiz(BuildContext context, String title) {
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: title))));
+  void _openQuiz(BuildContext context, Quiz quiz) {
+    unawaited(
+      context.pushNamed<void>("studyQuiz", pathParameters: {"quizId": quiz.id}, queryParameters: {"title": quiz.title}),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final quizzesAsync = ref.watch(quizzesProvider);
+    final foldersAsync = ref.watch(quizFoldersProvider);
+
+    return quizzesAsync.when(
+      data: (quizzes) => foldersAsync.when(
+        data: (folders) => _buildContent(context, quizzes, folders),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => Center(child: Text("Nie udało się wczytać folderów: $error")),
+      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) => Center(child: Text("Nie udało się wczytać quizów: $error")),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, List<Quiz> quizzes, List<QuizFolder> folders) {
+    final recentQuizzes = quizzes.where((quiz) => quiz.isRecent).toList();
+    final otherQuizzes = quizzes.where((quiz) => !quiz.isRecent).toList();
+
     return GradientScaffoldBackground(
       child: SafeArea(
         bottom: false,
@@ -93,17 +114,17 @@ class QuizzesScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // MOCK DATA
-                      for (int i = 0; i < QuizzesMockData.recentQuizzes.length; i++) ...[
+                      for (int i = 0; i < recentQuizzes.length; i++) ...[
                         if (i > 0) const SizedBox(width: 12),
                         RecentQuizCard(
-                          quiz: QuizzesMockData.recentQuizzes[i],
-                          onTap: () => _openQuiz(context, QuizzesMockData.recentQuizzes[i].title),
+                          quiz: recentQuizzes[i],
+                          onTap: () => _openQuiz(context, recentQuizzes[i]),
                           onLongPress: () => showQuizModeSheet(
                             context,
-                            quizTitle: QuizzesMockData.recentQuizzes[i].title,
+                            quizId: recentQuizzes[i].id,
+                            quizTitle: recentQuizzes[i].title,
                             quizMeta:
-                                "${QuizzesMockData.recentQuizzes[i].subtitle} · ${QuizzesMockData.recentQuizzes[i].masteredPercent}% opanowane",
+                                "${recentQuizzes[i].subtitle ?? ""} · ${recentQuizzes[i].masteredPercent ?? 0}% opanowane",
                           ),
                         ),
                       ],
@@ -122,12 +143,17 @@ class QuizzesScreen extends StatelessWidget {
                     SurfaceCard(
                       child: Column(
                         children: [
-                          // MOCK DATA
-                          for (int i = 0; i < QuizzesMockData.folders.length; i++)
+                          for (int i = 0; i < folders.length; i++)
                             FolderListTile(
-                              folder: QuizzesMockData.folders[i],
-                              showDivider: i < QuizzesMockData.folders.length - 1,
-                              onTap: () => onOpenFolder(QuizzesMockData.folders[i]),
+                              folder: folders[i],
+                              showDivider: i < folders.length - 1,
+                              onTap: () => unawaited(
+                                context.pushNamed<void>(
+                                  "quizFolder",
+                                  pathParameters: {"folderId": folders[i].id},
+                                  extra: folders[i],
+                                ),
+                              ),
                             ),
                         ],
                       ),
@@ -162,28 +188,26 @@ class QuizzesScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    // MOCK DATA
-                    for (int i = 0; i < QuizzesMockData.otherQuizzes.length; i++) ...[
+                    for (int i = 0; i < otherQuizzes.length; i++) ...[
                       if (i > 0) const SizedBox(height: 8),
                       QuizListTile(
-                        quiz: QuizzesMockData.otherQuizzes[i],
+                        quiz: otherQuizzes[i],
                         onTap: () => showQuizModeSheet(
                           context,
-                          quizTitle: QuizzesMockData.otherQuizzes[i].title,
-                          quizMeta: QuizzesMockData.otherQuizzes[i].sheetMeta,
+                          quizId: otherQuizzes[i].id,
+                          quizTitle: otherQuizzes[i].title,
+                          quizMeta: otherQuizzes[i].sheetMeta ?? "",
                         ),
                         onMenuTap: () => showQuizModeSheet(
                           context,
-                          quizTitle: QuizzesMockData.otherQuizzes[i].title,
-                          quizMeta: QuizzesMockData.otherQuizzes[i].sheetMeta,
+                          quizId: otherQuizzes[i].id,
+                          quizTitle: otherQuizzes[i].title,
+                          quizMeta: otherQuizzes[i].sheetMeta ?? "",
                         ),
                       ),
                     ],
                     const SizedBox(height: 28),
-                    const ArchiveBannerTile(
-                      // MOCK DATA
-                      subtitle: QuizzesMockData.archiveSubtitle,
-                    ),
+                    const ArchiveBannerTile(subtitle: "3 quizy · usunięte znikają po 30 dniach"),
                   ],
                 ),
               ),

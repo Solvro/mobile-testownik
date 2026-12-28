@@ -2,24 +2,21 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
-import "../../../../app/presentation/screens/main_shell_screen.dart";
+import "../../../../app/session/session_provider.dart";
 import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/gradient_scaffold_background.dart";
 import "../widgets/login_hero_illustration.dart";
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
-  void _openMainShell(BuildContext context) {
-    unawaited(Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const MainShellScreen())));
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: GradientScaffoldBackground(
         isRadialHero: true,
@@ -97,7 +94,7 @@ class LoginScreen extends StatelessWidget {
                     child: InkWell(
                       onTap: () {
                         unawaited(HapticFeedback.lightImpact());
-                        _openMainShell(context);
+                        ref.read(sessionProvider).setSignedInForDevelopment(value: true);
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

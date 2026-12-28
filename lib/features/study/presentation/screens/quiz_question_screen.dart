@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:go_router/go_router.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
@@ -13,12 +14,12 @@ import "../../data/study_mock_data.dart";
 import "../widgets/connection_status_pill.dart";
 import "../widgets/quiz_ai_chat_sheet.dart";
 import "../widgets/quiz_answer_option.dart";
-import "flashcards_screen.dart";
 
 class QuizQuestionScreen extends StatefulWidget {
-  const QuizQuestionScreen({super.key, this.title});
+  const QuizQuestionScreen({super.key, this.title, this.quizId});
 
   final String? title;
+  final String? quizId;
 
   @override
   State<QuizQuestionScreen> createState() => _QuizQuestionScreenState();
@@ -93,7 +94,11 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
                               tooltip: "Zamknij",
                               onPressed: () {
                                 unawaited(HapticFeedback.lightImpact());
-                                Navigator.of(context).pop();
+                                if (context.canPop()) {
+                                  context.pop();
+                                } else {
+                                  context.go("/quizzes");
+                                }
                               },
                               icon: const Icon(
                                 LucideIcons.x,
@@ -130,10 +135,10 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
                               tooltip: "Przełącz na fiszki",
                               onPressed: () {
                                 unawaited(HapticFeedback.lightImpact());
-                                unawaited(
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute<void>(builder: (_) => FlashcardsScreen(title: quizTitle)),
-                                  ),
+                                context.pushReplacementNamed(
+                                  "studyFlashcards",
+                                  pathParameters: {"quizId": widget.quizId ?? quizTitle},
+                                  queryParameters: {"title": quizTitle},
                                 );
                               },
                               icon: const Icon(

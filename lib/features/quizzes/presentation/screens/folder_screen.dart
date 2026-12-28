@@ -2,6 +2,8 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:go_router/go_router.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../../core/theme/app_colors.dart";
@@ -9,23 +11,46 @@ import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_shadows.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/gradient_scaffold_background.dart";
-import "../../../study/presentation/screens/quiz_question_screen.dart";
-import "../../data/quizzes_mock_data.dart";
+import "../../../../l10n/l10n.dart";
+import "../../domain/entities/quiz.dart";
+import "../../domain/entities/quiz_folder.dart";
+import "../providers/quizzes_provider.dart";
 import "../widgets/quiz_list_tile.dart";
 import "../widgets/quiz_mode_sheet.dart";
 
-class FolderScreen extends StatelessWidget {
-  const FolderScreen({super.key, required this.folder, required this.onBack});
+class FolderScreen extends ConsumerWidget {
+  const FolderScreen({super.key, required this.folderId, this.folder, this.folderKind});
 
-  final MockFolderItem folder;
-  final VoidCallback onBack;
+  final String folderId;
+  final QuizFolder? folder;
+  final String? folderKind;
 
-  void _openQuiz(BuildContext context, String title) {
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizQuestionScreen(title: title))));
+  void _openQuiz(BuildContext context, Quiz quiz) {
+    unawaited(
+      context.pushNamed<void>("studyQuiz", pathParameters: {"quizId": quiz.id}, queryParameters: {"title": quiz.title}),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final folderQuizzesAsync = ref.watch(folderQuizzesProvider(folderId));
+    final knownFolders = ref.watch(quizFoldersProvider).asData?.value ?? <QuizFolder>[];
+    final matchingFolder = knownFolders.where((item) => item.id == folderId);
+    final currentFolder =
+        folder ??
+        (matchingFolder.isEmpty
+            ? QuizFolder(
+                id: folderId,
+                name: switch (folderKind) {
+                  "archive" => context.l10n.folderArchive,
+                  "trash" => context.l10n.folderTrash,
+                  _ => folderId,
+                },
+                quizCountLabel: "",
+                detailsMeta: "",
+              )
+            : matchingFolder.first);
+
     return GradientScaffoldBackground(
       child: SafeArea(
         bottom: false,
@@ -40,7 +65,11 @@ class FolderScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       unawaited(HapticFeedback.lightImpact());
-                      onBack();
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go("/quizzes");
+                      }
                     },
                     behavior: HitTestBehavior.opaque,
                     child: SizedBox(
@@ -105,9 +134,9 @@ class FolderScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(folder.name, style: AppTypography.heading),
+                        Text(currentFolder.name, style: AppTypography.heading),
                         Text(
-                          folder.detailsMeta,
+                          currentFolder.detailsMeta,
                           style: AppTypography.bodySm.copyWith(color: AppColors.mutedForeground),
                         ),
                       ],
@@ -143,19 +172,25 @@ class FolderScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // MOCK DATA
-              for (int i = 0; i < QuizzesMockData.folderQuizzes.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
-                QuizListTile(
-                  quiz: QuizzesMockData.folderQuizzes[i],
-                  onTap: () => _openQuiz(context, QuizzesMockData.folderQuizzes[i].title),
-                  onMenuTap: () => showQuizModeSheet(
-                    context,
-                    quizTitle: QuizzesMockData.folderQuizzes[i].title,
-                    quizMeta: QuizzesMockData.folderQuizzes[i].sheetMeta,
-                  ),
-                ),
-              ],
+              ...folderQuizzesAsync.when(
+                data: (quizzes) => [
+                  for (int i = 0; i < quizzes.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    QuizListTile(
+                      quiz: quizzes[i],
+                      onTap: () => _openQuiz(context, quizzes[i]),
+                      onMenuTap: () => showQuizModeSheet(
+                        context,
+                        quizId: quizzes[i].id,
+                        quizTitle: quizzes[i].title,
+                        quizMeta: quizzes[i].sheetMeta ?? "",
+                      ),
+                    ),
+                  ],
+                ],
+                loading: () => [const Center(child: CircularProgressIndicator())],
+                error: (error, stackTrace) => [Text("Nie udało się wczytać quizów: $error")],
+              ),
             ],
           ),
         ),
