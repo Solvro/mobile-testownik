@@ -6,6 +6,7 @@ import "package:lucide_icons_flutter/lucide_icons.dart";
 
 import "../../../core/theme/app_colors.dart";
 import "../../../core/theme/app_typography.dart";
+import "../../../l10n/l10n.dart";
 
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({super.key, required this.currentIndex, required this.onSelect});
@@ -28,17 +29,22 @@ class AppBottomNavBar extends StatelessWidget {
         children: [
           _NavItem(
             icon: LucideIcons.bookOpen,
-            label: "Quizy",
+            label: context.l10n.navQuizzes,
             selected: currentIndex == 0,
             onSelect: () => onSelect(0),
           ),
           _NavItem(
             icon: LucideIcons.graduationCap,
-            label: "Oceny",
+            label: context.l10n.navGrades,
             selected: currentIndex == 1,
             onSelect: () => onSelect(1),
           ),
-          _NavItem(icon: LucideIcons.user, label: "Konto", selected: currentIndex == 2, onSelect: () => onSelect(2)),
+          _NavItem(
+            icon: LucideIcons.user,
+            label: context.l10n.navAccount,
+            selected: currentIndex == 2,
+            onSelect: () => onSelect(2),
+          ),
         ],
       ),
     );

@@ -1,0 +1,93 @@
+{
+  "@@locale": "pl",
+  "appTitle": "Testownik",
+  "@appTitle": {
+    "description": "Nazwa aplikacji wyświetlana przez system."
+  },
+  "navQuizzes": "Quizy",
+  "@navQuizzes": {
+    "description": "Etykieta zakładki z quizami."
+  },
+  "navGrades": "Oceny",
+  "@navGrades": {
+    "description": "Etykieta zakładki z ocenami."
+  },
+  "navAccount": "Konto",
+  "@navAccount": {
+    "description": "Etykieta zakładki konta."
+  },
+  "emptyNoData": "Brak danych",
+  "@emptyNoData": {
+    "description": "Domyślny komunikat pustego stanu."
+  },
+  "actionRetry": "Spróbuj ponownie",
+  "folderArchive": "Archiwum",
+  "@folderArchive": {
+    "description": "Folder z quizami zarchiwizowanymi."
+  },
+  "folderTrash": "Kosz",
+  "@folderTrash": {
+    "description": "Folder z quizami usuniętymi."
+  },
+  "blockedScreenPlaceholder": "Ta strona będzie używana do blokady starszych wersji aplikacji.",
+  "@blockedScreenPlaceholder": {
+    "description": "Tymczasowy tekst ekranu przeznaczonego na blokadę starszej wersji."
+  },
+  "@actionRetry": {
+    "description": "Etykieta przycisku ponawiającego operację."
+  },
+  "errorUnexpected": "Wystąpił nieoczekiwany błąd.",
+  "@errorUnexpected": {
+    "description": "Bezpieczny, ogólny komunikat błędu."
+  },
+  "apiFailureOffline": "Brak połączenia z internetem",
+  "@apiFailureOffline": {
+    "description": "Komunikat błędu braku połączenia."
+  },
+  "apiFailureTimeout": "Przekroczono czas oczekiwania",
+  "@apiFailureTimeout": {
+    "description": "Komunikat błędu przekroczenia czasu."
+  },
+  "apiFailureServerUnavailable": "Serwer jest niedostępny",
+  "@apiFailureServerUnavailable": {
+    "description": "Komunikat błędu niedostępnego serwera."
+  },
+  "apiFailureMaintenance": "Przerwa techniczna",
+  "@apiFailureMaintenance": {
+    "description": "Komunikat o przerwie technicznej."
+  },
+  "apiFailureThrottled": "Zbyt wiele prób",
+  "@apiFailureThrottled": {
+    "description": "Komunikat o zbyt wielu żądaniach."
+  },
+  "apiFailureUnauthorized": "Sesja wygasła",
+  "@apiFailureUnauthorized": {
+    "description": "Komunikat o wygaśniętej sesji."
+  },
+  "apiFailureForbidden": "Brak dostępu",
+  "@apiFailureForbidden": {
+    "description": "Komunikat o braku uprawnień."
+  },
+  "apiFailureNotFound": "Nie znaleziono zasobu",
+  "@apiFailureNotFound": {
+    "description": "Komunikat o nieznalezionym zasobie."
+  },
+  "apiFailureConflict": "Konflikt danych",
+  "@apiFailureConflict": {
+    "description": "Komunikat o konflikcie danych."
+  },
+  "apiFailureValidation": "Nieprawidłowe dane",
+  "@apiFailureValidation": {
+    "description": "Komunikat błędu walidacji danych."
+  },
+  "quizQuestionCount": "{count, plural, one{# pytanie} few{# pytania} many{# pytań} other{# pytania}}",
+  "@quizQuestionCount": {
+    "description": "Liczba pytań w quizie z polskimi regułami liczby mnogiej.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Liczba pytań."
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "@@locale": "en",
+  "appTitle": "Testownik",
+  "navQuizzes": "Quizzes",
+  "navGrades": "Grades",
+  "navAccount": "Account",
+  "emptyNoData": "No data",
+  "actionRetry": "Try again",
+  "folderArchive": "Archive",
+  "folderTrash": "Trash",
+  "blockedScreenPlaceholder": "This page will host the old-app-version gate.",
+  "@folderArchive": {
+    "description": "Folder containing archived quizzes."
+  },
+  "@folderTrash": {
+    "description": "Folder containing deleted quizzes."
+  },
+  "@blockedScreenPlaceholder": {
+    "description": "Temporary text for the page reserved for blocking old app versions."
+  },
+  "errorUnexpected": "An unexpected error occurred.",
+  "apiFailureOffline": "No internet connection",
+  "apiFailureTimeout": "The request timed out",
+  "apiFailureServerUnavailable": "The server is unavailable",
+  "apiFailureMaintenance": "The service is under maintenance",
+  "apiFailureThrottled": "Too many attempts",
+  "apiFailureUnauthorized": "Your session has expired",
+  "apiFailureForbidden": "Access denied",
+  "apiFailureNotFound": "The resource was not found",
+  "apiFailureConflict": "A data conflict occurred",
+  "apiFailureValidation": "Invalid data",
+  "quizQuestionCount": "{count, plural, one{# question} other{# questions}}",
+  "@quizQuestionCount": {
+    "description": "Question count for a quiz.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Number of questions."
+      }
+    }
+  }
+}
