@@ -27,6 +27,7 @@ void main() {
       testFolder("f-1a", name: "Archiwum", parentLocalId: "f-1", folderType: "archive"),
       testFolder("f-1b", name: "Kosz", parentLocalId: "f-1", folderType: "trash"),
       testFolder("f-1c", name: "Semestr 1", parentLocalId: "f-1"),
+      testFolder("f-1c-1", name: "Analiza", parentLocalId: "f-1c"),
     ];
     final local = InMemoryFoldersLocalSource();
     await local.upsertAll(serverFolders);
@@ -54,6 +55,23 @@ void main() {
     await tester.tap(find.text("Semestr 1"));
     await tester.pumpAndSettle();
     expect(find.text("Szukaj w folderze"), findsOneWidget);
+
+    await tester.tap(find.text("Analiza"));
+    await tester.pumpAndSettle();
+    expect(find.text("Analiza"), findsOneWidget);
+    expect(find.text("Semestr 1"), findsNothing);
+
+    await tester.tap(find.text("Quizy").first);
+    await tester.pumpAndSettle();
+    expect(find.text("Semestr 1"), findsOneWidget);
+
+    await tester.tap(find.text("Analiza"));
+    await tester.pumpAndSettle();
+    expect(find.text("Semestr 1"), findsNothing);
+    await local.delete(serverFolders.last.localId);
+    await tester.pumpAndSettle();
+    expect(find.text("Semestr 1"), findsOneWidget);
+    expect(find.text("Analiza"), findsNothing);
 
     await tester.tap(find.text("Quizy").first);
     await tester.pumpAndSettle();
