@@ -8,10 +8,13 @@
 
 #include <app_links/app_links_plugin_c_api.h>
 #include <objectbox_flutter_libs/objectbox_flutter_libs_plugin_c_api.h>
+#include <url_launcher_windows/url_launcher_windows.h>
 
 void RegisterPlugins(flutter::PluginRegistry* registry) {
   AppLinksPluginCApiRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("AppLinksPluginCApi"));
   ObjectboxFlutterLibsPluginCApiRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("ObjectboxFlutterLibsPluginCApi"));
+  UrlLauncherWindowsRegisterWithRegistrar(
+      registry->GetRegistrarForPlugin("UrlLauncherWindows"));
 }

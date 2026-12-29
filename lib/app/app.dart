@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "../core/theme/app_theme.dart";
 import "../features/auth/presentation/screens/login_screen.dart";
@@ -8,11 +9,13 @@ class TestownikApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Testownik",
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const LoginScreen(),
+    return ProviderScope(
+      child: MaterialApp(
+        title: "Testownik",
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: const LoginScreen(),
+      ),
     );
   }
 }

@@ -1,25 +1,41 @@
 import "dart:async";
 
+import "package:flutter/gestures.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
+import "package:url_launcher/url_launcher.dart";
 
 import "../../../../app/presentation/screens/main_shell_screen.dart";
 import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_radii.dart";
 import "../../../../core/theme/app_typography.dart";
 import "../../../../core/widgets/gradient_scaffold_background.dart";
+import "../controllers/auth_controller.dart";
 import "../widgets/login_hero_illustration.dart";
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
   void _openMainShell(BuildContext context) {
     unawaited(Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const MainShellScreen())));
   }
 
+  void _openUrl(String urlString) {
+    final uri = Uri.parse(urlString);
+    unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authControllerProvider);
+    ref.listen<AuthLoginState>(authControllerProvider, (previous, next) {
+      if (next is AuthLoginSuccess) {
+        _openMainShell(context);
+      }
+    });
+
     return Scaffold(
       body: GradientScaffoldBackground(
         isRadialHero: true,
@@ -95,30 +111,49 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                     child: InkWell(
-                      onTap: () {
-                        unawaited(HapticFeedback.lightImpact());
-                        _openMainShell(context);
-                      },
+                      onTap: authState is AuthLoginLoading
+                          ? null
+                          : () {
+                              unawaited(HapticFeedback.lightImpact());
+                              unawaited(ref.read(authControllerProvider.notifier).startLogin());
+                            },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            LucideIcons.logIn,
-                            size: 18,
-                            color: AppColors.primaryForeground,
-                            semanticLabel: "Zaloguj się",
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            "Zaloguj się",
-                            style: AppTypography.labelSemiBold.copyWith(color: AppColors.primaryForeground),
-                          ),
+                          if (authState is AuthLoginLoading) ...[
+                            const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryForeground),
+                            ),
+                            const SizedBox(width: 8),
+                          ] else ...[
+                            const Icon(
+                              LucideIcons.logIn,
+                              size: 18,
+                              color: AppColors.primaryForeground,
+                              semanticLabel: "Zaloguj się",
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              "Zaloguj się",
+                              style: AppTypography.labelSemiBold.copyWith(color: AppColors.primaryForeground),
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 14),
+                if (authState is AuthLoginError) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    authState.error.messagePl(),
+                    style: AppTypography.captionRegular.copyWith(color: AppColors.destructive),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
                 Text.rich(
                   TextSpan(
                     text: "Logując się, akceptujesz ",
@@ -129,6 +164,7 @@ class LoginScreen extends StatelessWidget {
                           height: 18 / 12,
                           decoration: TextDecoration.underline,
                         ),
+                        recognizer: TapGestureRecognizer()..onTap = () => _openUrl("https://testownik.solvro.pl/terms"),
                       ),
                       const TextSpan(text: " i "),
                       TextSpan(
@@ -137,6 +173,8 @@ class LoginScreen extends StatelessWidget {
                           height: 18 / 12,
                           decoration: TextDecoration.underline,
                         ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => _openUrl("https://testownik.solvro.pl/privacy-policy"),
                       ),
                       const TextSpan(text: "."),
                     ],
