@@ -12,6 +12,7 @@ plugins:
     haptic_wrappers:
       - HapticFeedback.
     haptic_owning_widgets:
+      - ArchiveBannerTile
       - FlashcardView
       - FolderListTile
       - QuizAnswerOption
