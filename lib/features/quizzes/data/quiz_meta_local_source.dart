@@ -12,5 +12,10 @@ abstract interface class QuizMetaLocalSource {
 
   Future<void> upsertAll(List<LocalQuizMeta> items);
 
+  /// Makes local metadata match [items], the full list from the server.
+  /// Quizzes missing from [items] are deleted with their content.
+  /// Downloaded content of the remaining quizzes is kept.
+  Future<void> syncAll(List<LocalQuizMeta> items);
+
   Future<void> delete(String serverId);
 }

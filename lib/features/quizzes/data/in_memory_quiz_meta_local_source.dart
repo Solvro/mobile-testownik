@@ -25,7 +25,7 @@ final class InMemoryQuizMetaLocalSource implements QuizMetaLocalSource {
         lastUsedAt: meta.lastUsedAt,
         canEdit: meta.canEdit,
         isAnonymous: meta.isAnonymous,
-        questionCount: meta.questionCount,
+        questionCount: meta.questionCount ?? existing?.meta.questionCount,
         averageRating: meta.averageRating,
         reviewCount: meta.reviewCount,
         userRating: meta.userRating,
@@ -51,6 +51,9 @@ final class InMemoryQuizMetaLocalSource implements QuizMetaLocalSource {
 
   @override
   Future<void> upsert(LocalQuizMeta meta) => upsertAll([meta]);
+
+  @override
+  Future<void> syncAll(List<LocalQuizMeta> items) async => _store.replaceAll(items.map(_merge));
 
   @override
   Future<void> upsertAll(List<LocalQuizMeta> items) async => _store.putAll(items.map(_merge));

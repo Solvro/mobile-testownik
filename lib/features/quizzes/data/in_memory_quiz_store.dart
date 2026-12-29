@@ -23,6 +23,14 @@ final class InMemoryQuizStore {
     _changes.add(null);
   }
 
+  /// Replaces all stored quizzes with [quizzes] and notifies listeners once.
+  void replaceAll(Iterable<LocalQuiz> quizzes) {
+    final updated = {for (final quiz in quizzes) quiz.meta.serverId: quiz};
+    _checkUniqueContentIds(updated.values);
+    _quizzes = updated;
+    _changes.add(null);
+  }
+
   void remove(String serverId) {
     if (_quizzes.remove(serverId) != null) _changes.add(null);
   }
