@@ -1,5 +1,6 @@
 import "../domain/quiz.dart";
 import "../domain/quizzes_repository.dart";
+import "models/local_quiz_models.dart";
 import "quiz_meta_local_source.dart";
 import "quizzes_remote_source.dart";
 
@@ -17,16 +18,37 @@ final class CachedQuizzesRepository implements QuizzesRepository {
 
   @override
   Stream<List<Quiz>> watchQuizzesInFolder(String folderId) {
-    throw UnimplementedError();
+    return _quizMetaLocalSource.watchAll().map(
+      (quizzes) => quizzes.where((q) => q.folderLocalId == folderId).map(_toQuiz).toList(),
+    );
   }
 
   @override
   Stream<List<Quiz>> watchQuizzesWithoutFolder() {
-    throw UnimplementedError();
+    return _quizMetaLocalSource.watchAll().map(
+      (quizzes) => quizzes.where((q) => q.folderLocalId == null).map(_toQuiz).toList(),
+    );
   }
 
   @override
   Stream<List<Quiz>> watchRecent({int limit = 5}) {
-    throw UnimplementedError();
+    return _quizMetaLocalSource.watchAll().map((quizzes) => _selectRecent(quizzes, limit));
+  }
+
+  List<Quiz> _selectRecent(List<LocalQuizMeta> items, int limit) {
+    final used = items.where((quiz) => quiz.lastUsedAt != null).toList();
+    used.sort((a, b) => b.lastUsedAt!.compareTo(a.lastUsedAt!));
+
+    return used.take(limit).map(_toQuiz).toList();
+  }
+
+  Quiz _toQuiz(LocalQuizMeta quizMeta) {
+    return Quiz(
+      id: quizMeta.serverId,
+      title: quizMeta.title,
+      questionCount: quizMeta.questionCount,
+      lastUsedAt: quizMeta.lastUsedAt,
+      isOutdated: quizMeta.isDownloaded && quizMeta.downloadedVersion != quizMeta.version,
+    );
   }
 }
