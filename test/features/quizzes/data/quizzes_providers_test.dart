@@ -85,4 +85,23 @@ void main() {
 
     expect(quizzes.map((q) => q.id).toList(), ["q-1"]);
   });
+
+  test("initialQuizzesRefreshProvider downloads quizzes into the local database", () async {
+    final remote = FakeQuizzesRemoteSource();
+    remote.items = [
+      const LocalQuizMeta(serverId: "q-1", title: "Matematyka", version: 1, folderLocalId: "f-1"),
+      const LocalQuizMeta(serverId: "q-2", title: "Matematyka 2", version: 1),
+    ];
+
+    final local = InMemoryQuizMetaLocalSource(InMemoryQuizStore());
+
+    final container = ProviderContainer.test(
+      overrides: [
+        quizMetaLocalSourceProvider.overrideWithValue(local),
+        quizzesRemoteSourceProvider.overrideWithValue(remote),
+      ],
+    );
+    await container.read(initialQuizzesRefreshProvider.future);
+    expect((await local.readAll()).map((q) => q.serverId).toList(), ["q-1", "q-2"]);
+  });
 }

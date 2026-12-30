@@ -37,3 +37,7 @@ final quizzesInFolderProvider = StreamProvider.autoDispose.family<List<Quiz>, St
 
   return quizzesRepo.watchQuizzesInFolder(folderId);
 });
+
+final initialQuizzesRefreshProvider = FutureProvider<void>(retry: (_, _) => null, (ref) async {
+  await ref.watch(quizzesRepositoryProvider).refresh();
+});
