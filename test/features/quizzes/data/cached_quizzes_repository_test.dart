@@ -114,6 +114,27 @@ void main() {
     expect(all.map((q) => q.id).toList(), ["q-3", "q-4", "q-1"]);
   });
 
+  test("watchRecent skips archived quizzes", () async {
+    final remote = FakeQuizzesRemoteSource();
+    final local = InMemoryQuizMetaLocalSource(InMemoryQuizStore());
+    final repository = CachedQuizzesRepository(local, remote);
+
+    await local.upsertAll([
+      LocalQuizMeta(serverId: "q-1", title: "Fizyka", version: 1, lastUsedAt: DateTime(2026, 3)),
+      LocalQuizMeta(
+        serverId: "q-2",
+        title: "Algebra",
+        version: 1,
+        lastUsedAt: DateTime(2026, 3, 2),
+        archivedAt: DateTime(2026, 3, 3),
+      ),
+    ]);
+
+    final quizzes = await repository.watchRecent().first;
+
+    expect(quizzes.map((q) => q.id).toList(), ["q-1"]);
+  });
+
   test("marks only downloaded quizzes with an older version as outdated", () async {
     final remote = FakeQuizzesRemoteSource();
     final store = InMemoryQuizStore();

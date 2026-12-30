@@ -36,7 +36,7 @@ final class CachedQuizzesRepository implements QuizzesRepository {
   }
 
   List<Quiz> _selectRecent(List<LocalQuizMeta> items, int limit) {
-    final used = items.where((quiz) => quiz.lastUsedAt != null).toList();
+    final used = items.where((quiz) => quiz.lastUsedAt != null && quiz.archivedAt == null).toList();
     used.sort((a, b) => b.lastUsedAt!.compareTo(a.lastUsedAt!));
 
     return used.take(limit).map(_toQuiz).toList();

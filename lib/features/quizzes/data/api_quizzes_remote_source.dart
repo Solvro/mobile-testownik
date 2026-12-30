@@ -10,7 +10,26 @@ final class ApiQuizzesRemoteSource implements QuizzesRemoteSource {
   @override
   Future<List<LocalQuizMeta>> fetchAll() async {
     final response = await _apiClient.get<List<dynamic>>("/quizzes/");
-    return response.cast<Map<String, dynamic>>().map(_toLocalQuiz).toList();
+    final quizzes = response.cast<Map<String, dynamic>>().map(_toLocalQuiz).toList();
+
+    // Temporary: /quizzes/ skips archived quizzes and /library/ returns them without a version,
+    // so each one is fetched separately until the backend adds it.
+    final archivedIds = await _fetchArchivedIds();
+    for (final id in archivedIds) {
+      final json = await _apiClient.get<Map<String, dynamic>>("/quizzes/$id/metadata/");
+      quizzes.add(_toLocalQuiz(json));
+    }
+    return quizzes;
+  }
+
+  Future<List<String>> _fetchArchivedIds() async {
+    final response = await _apiClient.get<List<dynamic>>("/folders/");
+    return response
+        .cast<Map<String, dynamic>>()
+        .where((folder) => folder["folder_type"] == "archive")
+        .expand((folder) => folder["quizzes"] as List<dynamic>)
+        .cast<String>()
+        .toList();
   }
 
   LocalQuizMeta _toLocalQuiz(Map<String, dynamic> json) {
@@ -23,6 +42,8 @@ final class ApiQuizzesRemoteSource implements QuizzesRemoteSource {
       creatorName: creator?["full_name"] as String?,
       folderLocalId: _toFolderId(json["folder"] as Map<String, dynamic>?),
       version: json["version"] as int,
+      // For now only /metadata/ returns it, so it is null for quizzes from /quizzes/.
+      questionCount: json["question_count"] as int?,
       updatedAt: DateTime.parse(json["updated_at"] as String),
       archivedAt: _toDateOrNull(json["archived_at"] as String?),
       deletedAt: _toDateOrNull(json["deleted_at"] as String?),
