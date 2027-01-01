@@ -21,6 +21,24 @@ void main() {
     expect(result?.refreshToken, "test-refresh");
     expect(result?.tokenType, "bearer");
   });
+  test("rejects tokens with an empty access token", () async {
+    final store = SecureTokenStore(FlutterSecureKeyValueStorage(const FlutterSecureStorage()));
+
+    await expectLater(
+      store.write(const AuthTokens(accessToken: "", refreshToken: "test-refresh")),
+      throwsArgumentError,
+    );
+  });
+
+  test("rejects tokens with an empty refresh token", () async {
+    final store = SecureTokenStore(FlutterSecureKeyValueStorage(const FlutterSecureStorage()));
+
+    await expectLater(
+      store.write(const AuthTokens(accessToken: "test-access", refreshToken: "")),
+      throwsArgumentError,
+    );
+  });
+
   test("clear removes the token set", () async {
     final storage = FlutterSecureKeyValueStorage(const FlutterSecureStorage());
     final store = SecureTokenStore(storage);

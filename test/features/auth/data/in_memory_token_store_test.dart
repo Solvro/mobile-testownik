@@ -3,7 +3,7 @@ import "package:mobile_testownik/features/auth/data/in_memory_token_store.dart";
 import "package:mobile_testownik/features/auth/domain/auth_tokens.dart";
 
 void main() {
-  group("InMemoryTOkenStore", () {
+  group("InMemoryTokenStore", () {
     test("read returns null when nothing was saved", () async {
       final store = InMemoryTokenStore();
 

@@ -41,13 +41,17 @@ final class SecureTokenStore implements TokenStore {
   }
 
   @override
-  Future<void> write(AuthTokens tokens) {
+  Future<void> write(AuthTokens tokens) async {
+    if (tokens.accessToken.isEmpty || tokens.refreshToken.isEmpty) {
+      throw ArgumentError("Auth tokens must not be empty.");
+    }
+
     final value = jsonEncode({
       "accessToken": tokens.accessToken,
       "refreshToken": tokens.refreshToken,
       "tokenType": tokens.tokenType,
     });
-    return _storage.write(_storageKey, value);
+    await _storage.write(_storageKey, value);
   }
 
   @override
