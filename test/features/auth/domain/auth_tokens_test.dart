@@ -3,13 +3,18 @@ import "package:mobile_testownik/features/auth/domain/auth_tokens.dart";
 
 void main() {
   test("compares token values", () {
-    const first = AuthTokens(accessToken: "access", refreshToken: "refresh");
-    const sameValues = AuthTokens(accessToken: "access", refreshToken: "refresh");
-    const differentValues = AuthTokens(accessToken: "other", refreshToken: "refresh");
+    AuthTokens makeTokens(String access, String refresh) => AuthTokens(accessToken: access, refreshToken: refresh);
 
+    final first = makeTokens("access", "refresh");
+    final sameValues = makeTokens("access", "refresh");
+    final differentAccess = makeTokens("other", "refresh");
+    final differentRefresh = makeTokens("access", "other");
+
+    expect(identical(first, sameValues), isFalse);
     expect(first, sameValues);
     expect(first.hashCode, sameValues.hashCode);
-    expect(first, isNot(differentValues));
+    expect(first, isNot(differentAccess));
+    expect(first, isNot(differentRefresh));
   });
 
   test("toString does not expose token values", () {
