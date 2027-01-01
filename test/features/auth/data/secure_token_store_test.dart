@@ -33,10 +33,7 @@ void main() {
   test("rejects tokens with an empty refresh token", () async {
     final store = SecureTokenStore(FlutterSecureKeyValueStorage(const FlutterSecureStorage()));
 
-    await expectLater(
-      store.write(const AuthTokens(accessToken: "test-access", refreshToken: "")),
-      throwsArgumentError,
-    );
+    await expectLater(store.write(const AuthTokens(accessToken: "test-access", refreshToken: "")), throwsArgumentError);
   });
 
   test("clear removes the token set", () async {
