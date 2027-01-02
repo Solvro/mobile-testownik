@@ -163,4 +163,23 @@ void main() {
     expect(quizzes.map((q) => q.id).toList(), ["q-1", "q-4", "q-2", "q-3"]);
     expect(quizzes.first.lastUsedAt, DateTime(2026, 3, 5));
   });
+
+  test("refresh removes soft-deleted quizzes with downloaded content", () async {
+    final remote = FakeQuizzesRemoteSource();
+    final store = InMemoryQuizStore();
+    final local = InMemoryQuizMetaLocalSource(store);
+    final downloaded = InMemoryQuizzesLocalSource(store);
+    final repository = CachedQuizzesRepository(local, remote);
+
+    await downloaded.upsert(testQuiz("q-1"));
+
+    remote.items = [
+      LocalQuizMeta(serverId: "q-1", title: "Analiza Matematyczna", version: 2, deletedAt: DateTime(2027)),
+      const LocalQuizMeta(serverId: "q-2", title: "Algebra", version: 1),
+    ];
+
+    await repository.refresh();
+    expect((await local.readAll()).map((q) => q.serverId).toList(), ["q-2"]); // after refresh q-1 should be deleted
+    expect(await downloaded.readByServerId("q-1"), isNull);
+  });
 }

@@ -13,7 +13,8 @@ final class CachedQuizzesRepository implements QuizzesRepository {
   @override
   Future<void> refresh() async {
     final items = await _quizzesRemoteSource.fetchAll();
-    await _quizMetaLocalSource.syncAll(items);
+    final existingItems = items.where((q) => q.deletedAt == null).toList();
+    await _quizMetaLocalSource.syncAll(existingItems);
   }
 
   @override
