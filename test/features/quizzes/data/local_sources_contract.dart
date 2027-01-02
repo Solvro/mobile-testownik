@@ -165,6 +165,92 @@ void runLocalSourcesContract(LocalSources Function() sources) {
       expect(await quizzes.isDownloaded("q-1"), isFalse);
     });
 
+    test("syncAll adds, updates and removes quizzes", () async {
+      final source = sources().meta;
+      await source.upsertAll([
+        const LocalQuizMeta(serverId: "q-1", title: "Title", version: 1),
+        const LocalQuizMeta(serverId: "q-2", title: "Title", version: 1),
+      ]);
+
+      await source.syncAll([
+        const LocalQuizMeta(serverId: "q-2", title: "Title 2", version: 1),
+        const LocalQuizMeta(serverId: "q-3", title: "Title", version: 1),
+      ]);
+
+      expect((await source.readAll()).map((m) => m.serverId), ["q-2", "q-3"]);
+      expect((await source.readByServerId("q-2"))?.title, "Title 2");
+    });
+
+    test("syncAll keeps downloaded content", () async {
+      final (folders: _, :meta, :quizzes) = sources();
+      await quizzes.upsert(
+        const LocalQuiz(
+          meta: LocalQuizMeta(serverId: "q-1", title: "History", version: 1),
+          questions: [
+            LocalQuestion(
+              serverId: "quest-b",
+              order: 2,
+              text: "Second",
+              type: "single",
+              answers: [
+                LocalAnswer(serverId: "a-2", order: 1, text: "B", isCorrect: false),
+                LocalAnswer(serverId: "a-1", order: 0, text: "A", isCorrect: true),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      await meta.syncAll([const LocalQuizMeta(serverId: "q-1", title: "History", version: 2)]);
+
+      final quiz = await meta.readByServerId("q-1");
+      expect(quiz?.isDownloaded, true);
+      expect(quiz?.version, 2);
+      expect(quiz?.downloadedVersion, 1);
+      expect((await quizzes.readByServerId("q-1"))?.questions.single.text, "Second");
+    });
+
+    test("syncAll with empty list removes quizzes with content", () async {
+      final (folders: _, :meta, :quizzes) = sources();
+      await quizzes.upsert(testQuiz("q-1"));
+
+      await meta.syncAll([]);
+
+      expect(await meta.readAll(), isEmpty);
+      expect(await quizzes.readByServerId("q-1"), isNull);
+    });
+
+    test("syncAll keeps known questionCount", () async {
+      final source = sources().meta;
+      await source.upsert(const LocalQuizMeta(serverId: "q-1", title: "Title", version: 1, questionCount: 10));
+
+      await source.syncAll(const [
+        LocalQuizMeta(serverId: "q-1", title: "Title", version: 1),
+        LocalQuizMeta(serverId: "q-2", title: "Title", version: 1),
+      ]);
+
+      expect((await source.readByServerId("q-1"))?.questionCount, 10);
+      final added = await source.readByServerId("q-2");
+      expect(added, isNotNull);
+      expect(added?.questionCount, isNull);
+    });
+
+    test("syncAll emits only the final list", () async {
+      final source = sources().meta;
+      await source.upsert(const LocalQuizMeta(serverId: "q-1", title: "Title", version: 1));
+
+      final expectation = expectLater(
+        source.watchAll().map((list) => list.map((m) => m.serverId).toList()),
+        emitsInOrder([
+          ["q-1"],
+          ["q-2"],
+        ]),
+      );
+      await pumpEventQueue();
+      await source.syncAll(const [LocalQuizMeta(serverId: "q-2", title: "Title", version: 1)]);
+      await expectation;
+    });
+
     test("watchAll emits current state and quizzes downloaded later", () async {
       final (folders: _, :meta, :quizzes) = sources();
       final expectation = expectLater(

@@ -84,7 +84,7 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
       ..lastUsedAt = meta.lastUsedAt
       ..canEdit = meta.canEdit
       ..isAnonymous = meta.isAnonymous
-      ..questionCount = meta.questionCount
+      ..questionCount = meta.questionCount ?? existing.questionCount
       ..averageRating = meta.averageRating
       ..reviewCount = meta.reviewCount
       ..userRating = meta.userRating
@@ -95,24 +95,26 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
     _store.quizzes.put(existing);
   }
 
+  void _deleteSingle(QuizEntity existing) {
+    final questionIds = <int>[];
+    final answerIds = <int>[];
+    for (final question in existing.questions) {
+      questionIds.add(question.id);
+      for (final answer in question.answers) {
+        answerIds.add(answer.id);
+      }
+    }
+
+    if (answerIds.isNotEmpty) _store.answers.removeMany(answerIds);
+    if (questionIds.isNotEmpty) _store.questions.removeMany(questionIds);
+    _store.quizzes.remove(existing.id);
+  }
+
   @override
   Future<void> delete(String serverId) async {
     _store.store.runInTransaction(TxMode.write, () {
       final existing = _findByServerId(serverId);
-      if (existing == null) return;
-
-      final questionIds = <int>[];
-      final answerIds = <int>[];
-      for (final question in existing.questions) {
-        questionIds.add(question.id);
-        for (final answer in question.answers) {
-          answerIds.add(answer.id);
-        }
-      }
-
-      if (answerIds.isNotEmpty) _store.answers.removeMany(answerIds);
-      if (questionIds.isNotEmpty) _store.questions.removeMany(questionIds);
-      _store.quizzes.remove(existing.id);
+      if (existing != null) _deleteSingle(existing);
     });
   }
 
@@ -138,6 +140,21 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
   @override
   Future<void> upsertAll(List<LocalQuizMeta> items) async {
     _store.store.runInTransaction(TxMode.write, () {
+      items.forEach(_upsertSingle);
+    });
+  }
+
+  @override
+  Future<void> syncAll(List<LocalQuizMeta> items) async {
+    _store.store.runInTransaction(TxMode.write, () {
+      final remoteIds = items.map((i) => i.serverId).toSet();
+      final quizzes = _store.quizzes.getAll();
+
+      for (final quiz in quizzes) {
+        if (!remoteIds.contains(quiz.serverId)) {
+          _deleteSingle(quiz);
+        }
+      }
       items.forEach(_upsertSingle);
     });
   }
