@@ -134,4 +134,33 @@ void main() {
     final quizzes = await repository.watchQuizzesWithoutFolder().first;
     expect({for (final quiz in quizzes) quiz.id: quiz.isOutdated}, {"q-1": true, "q-2": false});
   });
+
+  test("watchRecent uses the newer of server and local dates", () async {
+    final remote = FakeQuizzesRemoteSource();
+    final local = InMemoryQuizMetaLocalSource(InMemoryQuizStore());
+    final repository = CachedQuizzesRepository(local, remote);
+
+    await local.upsertAll([
+      LocalQuizMeta(
+        serverId: "q-1",
+        title: "Analiza Matematyczna",
+        version: 1,
+        lastUsedAt: DateTime(2026, 3),
+        lastStudiedAt: DateTime(2026, 3, 5),
+      ),
+      LocalQuizMeta(serverId: "q-2", title: "Algebra", version: 1, lastUsedAt: DateTime(2026, 3, 3)),
+      LocalQuizMeta(serverId: "q-3", title: "Fizyka", version: 1, lastStudiedAt: DateTime(2026, 3, 2)),
+      LocalQuizMeta(
+        serverId: "q-4",
+        title: "Logika",
+        version: 1,
+        lastUsedAt: DateTime(2026, 3, 4),
+        lastStudiedAt: DateTime(2026, 3),
+      ),
+    ]);
+
+    final quizzes = await repository.watchRecent().first;
+    expect(quizzes.map((q) => q.id).toList(), ["q-1", "q-4", "q-2", "q-3"]);
+    expect(quizzes.first.lastUsedAt, DateTime(2026, 3, 5));
+  });
 }

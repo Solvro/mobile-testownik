@@ -36,8 +36,8 @@ final class CachedQuizzesRepository implements QuizzesRepository {
   }
 
   List<Quiz> _selectRecent(List<LocalQuizMeta> items, int limit) {
-    final used = items.where((quiz) => quiz.lastUsedAt != null).toList();
-    used.sort((a, b) => b.lastUsedAt!.compareTo(a.lastUsedAt!));
+    final used = items.where((quiz) => _latestUsedAt(quiz) != null).toList();
+    used.sort((a, b) => _latestUsedAt(b)!.compareTo(_latestUsedAt(a)!));
 
     return used.take(limit).map(_toQuiz).toList();
   }
@@ -47,8 +47,18 @@ final class CachedQuizzesRepository implements QuizzesRepository {
       id: quizMeta.serverId,
       title: quizMeta.title,
       questionCount: quizMeta.questionCount,
-      lastUsedAt: quizMeta.lastUsedAt,
+      lastUsedAt: _latestUsedAt(quizMeta),
       isOutdated: quizMeta.isDownloaded && quizMeta.downloadedVersion != quizMeta.version,
     );
+  }
+
+  DateTime? _latestUsedAt(LocalQuizMeta quizMeta) {
+    final lastUsedAt = quizMeta.lastUsedAt;
+    final lastStudiedAt = quizMeta.lastStudiedAt;
+
+    if (lastUsedAt == null) return lastStudiedAt;
+    if (lastStudiedAt == null) return lastUsedAt;
+    if (lastUsedAt.isAfter(lastStudiedAt)) return lastUsedAt;
+    return lastStudiedAt;
   }
 }
