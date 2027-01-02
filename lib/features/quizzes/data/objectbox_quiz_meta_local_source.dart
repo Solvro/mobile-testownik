@@ -95,10 +95,7 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
     _store.quizzes.put(existing);
   }
 
-  void _deleteSingle(String serverId) {
-    final existing = _findByServerId(serverId);
-    if (existing == null) return;
-
+  void _deleteSingle(QuizEntity existing) {
     final questionIds = <int>[];
     final answerIds = <int>[];
     for (final question in existing.questions) {
@@ -116,7 +113,8 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
   @override
   Future<void> delete(String serverId) async {
     _store.store.runInTransaction(TxMode.write, () {
-      _deleteSingle(serverId);
+      final existing = _findByServerId(serverId);
+      if (existing != null) _deleteSingle(existing);
     });
   }
 
@@ -154,7 +152,7 @@ final class ObjectBoxQuizMetaLocalSource implements QuizMetaLocalSource {
 
       for (final quiz in quizzes) {
         if (!remoteIds.contains(quiz.serverId)) {
-          _deleteSingle(quiz.serverId);
+          _deleteSingle(quiz);
         }
       }
       items.forEach(_upsertSingle);
