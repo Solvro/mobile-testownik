@@ -83,7 +83,15 @@ final class StudySessionState {
 
   bool get isFinished => currentQuestion == null;
 
-  bool get canCheck => mode == StudyMode.quiz && !isFinished && !isAnswerChecked && selectedAnswerIds.isNotEmpty;
+  bool get canCheck {
+    final question = currentQuestion;
+    if (mode != StudyMode.quiz || question == null || isAnswerChecked) {
+      return false;
+    }
+    return question.isMultipleChoice || selectedAnswerIds.isNotEmpty;
+  }
+
+  bool get canSkip => mode == StudyMode.quiz && !isFinished && !isAnswerChecked;
 
   bool get canAdvance => mode == StudyMode.quiz && isAnswerChecked;
 
@@ -162,6 +170,7 @@ final class AnswerRecorded extends StudySessionEvent {
     required this.questionId,
     required List<String> selectedAnswers,
     required this.isCorrect,
+    this.isSkipped = false,
     required this.elapsedSeconds,
     required this.nextQuestion,
     required this.snapshot,
@@ -172,6 +181,7 @@ final class AnswerRecorded extends StudySessionEvent {
   final String questionId;
   final List<String> selectedAnswers;
   final bool isCorrect;
+  final bool isSkipped;
   final int elapsedSeconds;
   final String? nextQuestion;
   final SavedStudySession snapshot;
@@ -186,6 +196,7 @@ final class AnswerRecorded extends StudySessionEvent {
         other.questionId == questionId &&
         _collectionEquality.equals(other.selectedAnswers, selectedAnswers) &&
         other.isCorrect == isCorrect &&
+        other.isSkipped == isSkipped &&
         other.elapsedSeconds == elapsedSeconds &&
         other.nextQuestion == nextQuestion &&
         other.snapshot == snapshot;
@@ -200,6 +211,7 @@ final class AnswerRecorded extends StudySessionEvent {
     questionId,
     _collectionEquality.hash(selectedAnswers),
     isCorrect,
+    isSkipped,
     elapsedSeconds,
     nextQuestion,
     snapshot,

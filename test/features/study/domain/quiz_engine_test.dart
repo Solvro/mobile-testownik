@@ -6,6 +6,36 @@ import "package:mobile_testownik/features/study/domain/study_settings.dart";
 import "../study_test_helpers.dart";
 
 void main() {
+  _orderingAndShufflingTests();
+  _answerCheckingTests();
+  _repeatAndProgressTests();
+  _edgeCaseAndRestoreTests();
+}
+
+List<List<String>> _collectShuffledOrder(StudyQuiz quiz, int seed) {
+  final engine = QuizEngine(quiz: quiz, seed: seed);
+  final sequence = <List<String>>[];
+  while (!engine.isFinished) {
+    final current = engine.currentQuestion!;
+    expect(engine.currentQuestion, current);
+    sequence.add(<String>[current.id, for (final answer in current.answers) answer.id]);
+    engine.check(current.id, <String>["${current.id}-a0"]);
+    engine.nextQuestion();
+  }
+  return sequence;
+}
+
+void _expectTrueFalseOrderPreserved(StudyQuiz quiz, int seed) {
+  final engine = QuizEngine(quiz: quiz, seed: seed);
+  while (!engine.isFinished) {
+    final current = engine.currentQuestion!;
+    expect(<String>[for (final a in current.answers) a.id], <String>["${current.id}-true", "${current.id}-false"]);
+    engine.check(current.id, <String>["${current.id}-true"]);
+    engine.nextQuestion();
+  }
+}
+
+void _orderingAndShufflingTests() {
   group("ordering and shuffling", () {
     test("keeps quiz question and answer order when randomOrder is false", () {
       final quiz = buildStudyQuiz(
@@ -40,22 +70,9 @@ void main() {
       final questions = <StudyQuestion>[for (var i = 0; i < 8; i++) buildSingleChoiceQuestion("q$i", answerCount: 6)];
       final quiz = buildStudyQuiz(questions: questions);
 
-      List<List<String>> collectOrder(int seed) {
-        final engine = QuizEngine(quiz: quiz, seed: seed);
-        final sequence = <List<String>>[];
-        while (!engine.isFinished) {
-          final current = engine.currentQuestion!;
-          expect(engine.currentQuestion, current);
-          sequence.add(<String>[current.id, for (final answer in current.answers) answer.id]);
-          engine.check(current.id, <String>["${current.id}-a0"]);
-          engine.nextQuestion();
-        }
-        return sequence;
-      }
-
-      final firstRun = collectOrder(42);
-      final secondRun = collectOrder(42);
-      final differentSeedRun = collectOrder(99);
+      final firstRun = _collectShuffledOrder(quiz, 42);
+      final secondRun = _collectShuffledOrder(quiz, 42);
+      final differentSeedRun = _collectShuffledOrder(quiz, 99);
 
       expect(firstRun, secondRun);
       expect(firstRun, isNot(differentSeedRun));
@@ -71,8 +88,20 @@ void main() {
       });
       expect(hasShuffledAnswers, isTrue);
     });
-  });
 
+    test("never shuffles answer order for true_false questions even when randomOrder is true", () {
+      final quiz = buildStudyQuiz(
+        questions: <StudyQuestion>[for (var i = 0; i < 10; i++) buildTrueFalseQuestion("tf$i")],
+      );
+
+      for (var seed = 0; seed < 10; seed++) {
+        _expectTrueFalseOrderPreserved(quiz, seed);
+      }
+    });
+  });
+}
+
+void _answerCheckingTests() {
   group("answer checking", () {
     test("checks single-select answers accurately", () {
       final quiz = buildStudyQuiz(
@@ -143,8 +172,32 @@ void main() {
       final allWrong = engine.check("m5", const <String>["m5-a1", "m5-a3"]);
       expect(allWrong.isCorrect, isFalse);
     });
-  });
 
+    test("accepts empty selection as correct for multiple_choice questions with zero correct answers", () {
+      final quiz = buildStudyQuiz(
+        questions: <StudyQuestion>[
+          buildZeroCorrectMultiChoiceQuestion("z1"),
+          buildZeroCorrectMultiChoiceQuestion("z2"),
+        ],
+      );
+      final engine = QuizEngine(
+        quiz: quiz,
+        settings: const StudySettings(randomOrder: false, repeatWrongAnswers: false),
+      );
+
+      final emptyCorrect = engine.check("z1", const <String>[]);
+      expect(emptyCorrect.isCorrect, isTrue);
+      expect(emptyCorrect.correctAnswerIds, isEmpty);
+      expect(emptyCorrect.selectedAnswerIds, isEmpty);
+      engine.nextQuestion();
+
+      final selectedWrong = engine.check("z2", const <String>["z2-a0"]);
+      expect(selectedWrong.isCorrect, isFalse);
+    });
+  });
+}
+
+void _repeatAndProgressTests() {
   group("repeat wrong answers and progress", () {
     test("requeues a wrongly answered question until answered correctly the required number of times", () {
       final quiz = buildStudyQuiz(
@@ -252,7 +305,7 @@ void main() {
       expect(engine.progress.masteredPercentage, 50);
     });
 
-    test("caps attempts when maxQuestionRepetitions is configured", () {
+    test("caps attempts when maxQuestionRepetitions is configured and marks question mastered like web", () {
       final quiz = buildStudyQuiz(questions: <StudyQuestion>[buildSingleChoiceQuestion("q1")]);
       final engine = QuizEngine(
         quiz: quiz,
@@ -261,11 +314,13 @@ void main() {
 
       engine.check("q1", const <String>["q1-a1"]);
       expect(engine.isFinished, isFalse);
+      expect(engine.progress.masteredCount, 0);
       engine.nextQuestion();
 
       engine.check("q1", const <String>["q1-a1"]);
       expect(engine.isFinished, isTrue);
-      expect(engine.progress.masteredCount, 0);
+      expect(engine.progress.masteredCount, 1);
+      expect(engine.progress.masteredPercentage, 100);
       expect(engine.progress.answeredCount, 2);
     });
 
@@ -282,7 +337,9 @@ void main() {
       expect(engine.nextQuestion()?.id, otherId);
     });
   });
+}
 
+void _edgeCaseAndRestoreTests() {
   group("edge cases and restore", () {
     test("handles empty quiz gracefully", () {
       final engine = QuizEngine(quiz: buildStudyQuiz(questions: const <StudyQuestion>[]));
@@ -303,7 +360,7 @@ void main() {
       expect(engine.progress.masteredPercentage, 0);
     });
 
-    test("rejects unknown questions, duplicate checks, checks after finish and duplicate question ids", () {
+    test("rejects unknown questions, unknown answers, duplicate checks, checks after finish and duplicate ids", () {
       final duplicateQuiz = buildStudyQuiz(
         questions: <StudyQuestion>[buildSingleChoiceQuestion("q1"), buildSingleChoiceQuestion("q1")],
       );
@@ -315,6 +372,7 @@ void main() {
       );
 
       expect(() => engine.check("unknown", const <String>[]), throwsArgumentError);
+      expect(() => engine.check("q1", const <String>["not-an-answer"]), throwsArgumentError);
 
       engine.check("q1", const <String>["q1-a0"]);
       expect(() => engine.check("q1", const <String>["q1-a0"]), throwsStateError);
@@ -383,18 +441,20 @@ void main() {
       engine.check("q3", const <String>["q3-a0"]);
       expect(engine.nextQuestion()?.id, "q2");
 
-      final clampedSettingsEngine = QuizEngine(
+      expect(() => StudySettings(wrongAnswerRepetitions: -1), throwsAssertionError);
+
+      final cappedSettingsEngine = QuizEngine(
         quiz: buildStudyQuiz(questions: <StudyQuestion>[buildSingleChoiceQuestion("q1")]),
         settings: const StudySettings(
           randomOrder: false,
           initialRepetitions: 2,
-          wrongAnswerRepetitions: -5,
+          wrongAnswerRepetitions: 0,
           maxQuestionRepetitions: 1,
         ),
       );
-      clampedSettingsEngine.check("q1", const <String>["q1-a1"]);
-      expect(clampedSettingsEngine.isFinished, isTrue);
-      expect(clampedSettingsEngine.progress.masteredCount, 0);
+      cappedSettingsEngine.check("q1", const <String>["q1-a1"]);
+      expect(cappedSettingsEngine.isFinished, isTrue);
+      expect(cappedSettingsEngine.progress.masteredCount, 1);
     });
   });
 }

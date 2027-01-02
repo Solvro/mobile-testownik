@@ -11,6 +11,7 @@ final class StudySettings {
     this.wrongAnswerRepetitions = 1,
     this.maxQuestionRepetitions,
   }) : assert(initialRepetitions >= 1, "initialRepetitions must be at least 1"),
+       assert(wrongAnswerRepetitions >= 0, "wrongAnswerRepetitions must be non-negative"),
        assert(
          maxQuestionRepetitions == null || maxQuestionRepetitions >= 1,
          "maxQuestionRepetitions must be at least 1",

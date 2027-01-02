@@ -11,7 +11,9 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
   String? _sessionId;
   StudyMode? _mode;
   var _baseStudyTime = Duration.zero;
+  var _currentQuestionAccumulated = Duration.zero;
   Duration? _questionStartedAt;
+  var _isTimerPaused = false;
   var _operationToken = 0;
 
   @override
@@ -22,19 +24,22 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
 
   Stream<StudySessionEvent> get events => ref.read(studySessionEventsProvider);
 
+  bool get isTimerPaused => _isTimerPaused;
+
   Duration get currentQuestionElapsed {
     final startedAt = _questionStartedAt;
-    if (startedAt == null) {
-      return Duration.zero;
-    }
-    return _nonNegative(ref.read(studyClockProvider).elapsed - startedAt);
+    final running = startedAt == null ? Duration.zero : _nonNegative(ref.read(studyClockProvider).elapsed - startedAt);
+    return _currentQuestionAccumulated + running;
   }
 
   Duration get currentTotalStudyTime => _baseStudyTime + currentQuestionElapsed;
 
   SavedStudySession? get currentSnapshot => _snapshotAt(currentTotalStudyTime);
 
-  Future<void> start(String quizId, StudyMode mode, {int? seed}) async {
+  Future<void> start(String quizId, StudyMode mode, {String? sessionId, int? seed}) async {
+    if (sessionId != null && sessionId.isEmpty) {
+      throw ArgumentError.value(sessionId, "sessionId", "Session id cannot be empty.");
+    }
     _resetSession();
     final token = _operationToken;
     final quiz = await _loadQuiz(quizId, token);
@@ -44,14 +49,14 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
 
     final settings = ref.read(studySettingsProvider);
     final engine = QuizEngine(quiz: quiz, settings: settings, seed: seed);
-    final sessionId = ref.read(studySessionIdGeneratorProvider)();
-    _activateSession(engine: engine, sessionId: sessionId, mode: mode, studyTime: Duration.zero);
+    final resolvedSessionId = sessionId ?? ref.read(studySessionIdGeneratorProvider)();
+    _activateSession(engine: engine, sessionId: resolvedSessionId, mode: mode, studyTime: Duration.zero);
 
     final snapshot = _snapshotAt(_baseStudyTime);
     if (snapshot != null) {
       ref
           .read(studySessionEventBusProvider)
-          .emit(StudySessionStarted(sessionId: sessionId, quizId: quiz.id, mode: mode, snapshot: snapshot));
+          .emit(StudySessionStarted(sessionId: resolvedSessionId, quizId: quiz.id, mode: mode, snapshot: snapshot));
     }
   }
 
@@ -136,13 +141,83 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
     }
 
     final nextQuestion = engine.nextQuestion();
-    _questionStartedAt = nextQuestion == null ? null : ref.read(studyClockProvider).elapsed;
+    _currentQuestionAccumulated = Duration.zero;
+    _questionStartedAt = nextQuestion == null || _isTimerPaused ? null : ref.read(studyClockProvider).elapsed;
     state = _buildState(
       currentQuestion: nextQuestion,
       selectedAnswerIds: const <String>[],
       lastCheckResult: null,
       lastQuestionElapsed: null,
     );
+  }
+
+  AnswerCheckResult? skip() {
+    final current = state;
+    final engine = _engine;
+    final question = current?.currentQuestion;
+    if (current == null || engine == null || question == null || !current.canSkip) {
+      return null;
+    }
+
+    final result = engine.recordOutcome(question.id, isCorrect: false);
+    final nextQuestion = engine.nextQuestion();
+    final elapsed = _takeElapsed(restartTimer: nextQuestion != null);
+    state = _buildState(
+      currentQuestion: nextQuestion,
+      selectedAnswerIds: const <String>[],
+      lastCheckResult: null,
+      lastQuestionElapsed: elapsed,
+    );
+    _emitAnswerRecorded(result: result, elapsed: elapsed, mode: StudyMode.quiz, isSkipped: true);
+    return result;
+  }
+
+  void switchMode(StudyMode mode) {
+    final current = state;
+    final engine = _engine;
+    if (current == null || engine == null || current.mode == mode) {
+      return;
+    }
+
+    _mode = mode;
+    final StudyQuestion? activeQuestion;
+    if (current.isAnswerChecked) {
+      activeQuestion = engine.nextQuestion();
+      _currentQuestionAccumulated = Duration.zero;
+      _questionStartedAt = activeQuestion == null || _isTimerPaused ? null : ref.read(studyClockProvider).elapsed;
+    } else {
+      activeQuestion = current.currentQuestion;
+    }
+
+    state = _buildState(
+      currentQuestion: activeQuestion,
+      selectedAnswerIds: const <String>[],
+      lastCheckResult: null,
+      lastQuestionElapsed: null,
+    );
+  }
+
+  void pauseTimer() {
+    if (_engine == null || _isTimerPaused) {
+      return;
+    }
+    _isTimerPaused = true;
+    final startedAt = _questionStartedAt;
+    if (startedAt != null) {
+      _currentQuestionAccumulated += _nonNegative(ref.read(studyClockProvider).elapsed - startedAt);
+      _questionStartedAt = null;
+    }
+  }
+
+  void resumeTimer() {
+    if (_engine == null || !_isTimerPaused) {
+      return;
+    }
+    _isTimerPaused = false;
+    final current = state;
+    if (current != null && !current.isFinished && !current.isAnswerChecked) {
+      _questionStartedAt = ref.read(studyClockProvider).elapsed;
+    }
   }
 
   void markKnown() => _recordFlashcard(isKnown: true);
@@ -203,6 +278,8 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
     _sessionId = sessionId;
     _mode = mode;
     _baseStudyTime = studyTime;
+    _currentQuestionAccumulated = Duration.zero;
+    _isTimerPaused = false;
     _questionStartedAt = engine.currentQuestion == null ? null : ref.read(studyClockProvider).elapsed;
     state = _buildState(
       currentQuestion: engine.currentQuestion,
@@ -212,7 +289,12 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
     );
   }
 
-  void _emitAnswerRecorded({required AnswerCheckResult result, required Duration elapsed, required StudyMode mode}) {
+  void _emitAnswerRecorded({
+    required AnswerCheckResult result,
+    required Duration elapsed,
+    required StudyMode mode,
+    bool isSkipped = false,
+  }) {
     final engine = _engine;
     final sessionId = _sessionId;
     final snapshot = _snapshotAt(_baseStudyTime);
@@ -231,6 +313,7 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
             questionId: result.questionId,
             selectedAnswers: result.selectedAnswerIds,
             isCorrect: result.isCorrect,
+            isSkipped: isSkipped,
             elapsedSeconds: elapsed.inSeconds,
             nextQuestion: result.nextQuestionId,
             snapshot: snapshot,
@@ -241,9 +324,11 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
   Duration _takeElapsed({required bool restartTimer}) {
     final now = ref.read(studyClockProvider).elapsed;
     final startedAt = _questionStartedAt;
-    final elapsed = startedAt == null ? Duration.zero : _nonNegative(now - startedAt);
+    final running = startedAt == null ? Duration.zero : _nonNegative(now - startedAt);
+    final elapsed = _currentQuestionAccumulated + running;
     _baseStudyTime += elapsed;
-    _questionStartedAt = restartTimer ? now : null;
+    _currentQuestionAccumulated = Duration.zero;
+    _questionStartedAt = restartTimer && !_isTimerPaused ? now : null;
     return elapsed;
   }
 
@@ -296,7 +381,9 @@ class StudySessionNotifier extends Notifier<StudySessionState?> {
     _sessionId = null;
     _mode = null;
     _baseStudyTime = Duration.zero;
+    _currentQuestionAccumulated = Duration.zero;
     _questionStartedAt = null;
+    _isTimerPaused = false;
   }
 
   static Duration _nonNegative(Duration duration) => duration.isNegative ? Duration.zero : duration;

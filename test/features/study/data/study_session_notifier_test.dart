@@ -70,6 +70,22 @@ void main() {
       expect(events.single, isA<StudySessionStarted>());
     });
 
+    test("accepts an existing server sessionId in start and rejects an empty one", () async {
+      final quiz = buildStudyQuiz();
+      final container = createContainer(quizzes: <String, StudyQuiz>{quiz.id: quiz});
+      final events = captureEvents(container.read(studySessionEventsProvider));
+      final notifier = container.read(studySessionProvider.notifier);
+
+      await expectLater(notifier.start(quiz.id, StudyMode.quiz, sessionId: ""), throwsArgumentError);
+
+      await notifier.start(quiz.id, StudyMode.quiz, sessionId: "server-session-42");
+      await pumpEventQueue();
+
+      final session = container.read(studySessionProvider)!;
+      expect(session.sessionId, "server-session-42");
+      expect((events.single as StudySessionStarted).sessionId, "server-session-42");
+    });
+
     test("loads downloaded quiz via quizzesLocalSourceProvider and maps single and multiple questions", () async {
       final store = InMemoryQuizStore();
       addTearDown(store.dispose);
@@ -251,6 +267,111 @@ void main() {
       await notifier.start(quiz.id, StudyMode.quiz);
       expect(() => notifier.selectAnswer("non-existent"), throwsArgumentError);
     });
+
+    test("allows checking empty selection on multiple_choice questions with zero correct answers", () async {
+      final quiz = buildStudyQuiz(questions: <StudyQuestion>[buildZeroCorrectMultiChoiceQuestion("z1")]);
+      final container = createContainer(quizzes: <String, StudyQuiz>{quiz.id: quiz});
+      final recorded = captureEvents(container.read(answerRecordedEventsProvider));
+      final notifier = container.read(studySessionProvider.notifier);
+
+      await notifier.start(quiz.id, StudyMode.quiz);
+      expect(container.read(studySessionProvider)!.canCheck, isTrue);
+
+      final result = notifier.check();
+      await pumpEventQueue();
+
+      expect(result?.isCorrect, isTrue);
+      expect(result?.selectedAnswerIds, isEmpty);
+      expect(recorded, hasLength(1));
+      expect(recorded.single.selectedAnswers, isEmpty);
+      expect(recorded.single.isCorrect, isTrue);
+      expect(recorded.single.isSkipped, isFalse);
+    });
+
+    test("supports explicit skip in quiz mode and emits AnswerRecorded with isSkipped", () async {
+      final quiz = buildStudyQuiz(
+        questions: <StudyQuestion>[buildSingleChoiceQuestion("q1"), buildSingleChoiceQuestion("q2")],
+      );
+      final clock = FakeMonotonicClock();
+      final container = createContainer(quizzes: <String, StudyQuiz>{quiz.id: quiz}, clock: clock);
+      final recorded = captureEvents(container.read(answerRecordedEventsProvider));
+      final notifier = container.read(studySessionProvider.notifier);
+
+      await notifier.start(quiz.id, StudyMode.quiz);
+      expect(container.read(studySessionProvider)!.canSkip, isTrue);
+
+      clock.advance(const Duration(seconds: 6));
+      final skipped = notifier.skip();
+      await pumpEventQueue();
+
+      expect(skipped?.questionId, "q1");
+      expect(skipped?.isCorrect, isFalse);
+      expect(skipped?.selectedAnswerIds, isEmpty);
+      expect(skipped?.nextQuestionId, "q2");
+
+      final afterSkip = container.read(studySessionProvider)!;
+      expect(afterSkip.currentQuestion?.id, "q2");
+      expect(afterSkip.selectedAnswerIds, isEmpty);
+      expect(afterSkip.lastCheckResult, isNull);
+      expect(afterSkip.progress.incorrectCount, 1);
+      expect(afterSkip.progress.remainingQuestions, 2);
+      expect(afterSkip.totalStudyTime, const Duration(seconds: 6));
+
+      expect(recorded, hasLength(1));
+      expect(recorded.single.questionId, "q1");
+      expect(recorded.single.selectedAnswers, isEmpty);
+      expect(recorded.single.isCorrect, isFalse);
+      expect(recorded.single.isSkipped, isTrue);
+      expect(recorded.single.elapsedSeconds, 6);
+      expect(recorded.single.nextQuestion, "q2");
+
+      notifier.selectAnswer("q2-a0");
+      notifier.check();
+      expect(container.read(studySessionProvider)!.canSkip, isFalse);
+      expect(notifier.skip(), isNull);
+    });
+
+    test("pauses and resumes timer without counting background time", () async {
+      final quiz = buildStudyQuiz(
+        questions: <StudyQuestion>[buildSingleChoiceQuestion("q1"), buildSingleChoiceQuestion("q2")],
+      );
+      final clock = FakeMonotonicClock();
+      final container = createContainer(quizzes: <String, StudyQuiz>{quiz.id: quiz}, clock: clock);
+      final recorded = captureEvents(container.read(answerRecordedEventsProvider));
+      final notifier = container.read(studySessionProvider.notifier);
+
+      await notifier.start(quiz.id, StudyMode.quiz);
+      clock.advance(const Duration(seconds: 5));
+      notifier.pauseTimer();
+      notifier.pauseTimer();
+      expect(notifier.isTimerPaused, isTrue);
+
+      clock.advance(const Duration(minutes: 2));
+      expect(notifier.currentQuestionElapsed, const Duration(seconds: 5));
+      expect(notifier.currentTotalStudyTime, const Duration(seconds: 5));
+
+      notifier.resumeTimer();
+      notifier.resumeTimer();
+      expect(notifier.isTimerPaused, isFalse);
+      clock.advance(const Duration(seconds: 4));
+
+      notifier.selectAnswer("q1-a0");
+      notifier.check();
+      await pumpEventQueue();
+
+      expect(recorded.single.elapsedSeconds, 9);
+      expect(container.read(studySessionProvider)!.totalStudyTime, const Duration(seconds: 9));
+
+      notifier.pauseTimer();
+      clock.advance(const Duration(seconds: 30));
+      notifier.resumeTimer();
+      clock.advance(const Duration(seconds: 15));
+      expect(notifier.currentQuestionElapsed, Duration.zero);
+
+      notifier.next();
+      clock.advance(const Duration(seconds: 3));
+      expect(notifier.currentQuestionElapsed, const Duration(seconds: 3));
+    });
   });
 
   group("flashcards mode", () {
@@ -298,6 +419,67 @@ void main() {
       expect(recorded[0].elapsedSeconds, 4);
       expect(recorded[0].nextQuestion, "c2");
       expect(recorded[3].nextQuestion, isNull);
+    });
+
+    test("switches between quiz and flashcards within the same session without resetting progress or timer", () async {
+      final quiz = buildStudyQuiz(
+        questions: <StudyQuestion>[
+          buildSingleChoiceQuestion("q1"),
+          buildSingleChoiceQuestion("q2"),
+          buildSingleChoiceQuestion("q3"),
+        ],
+      );
+      final clock = FakeMonotonicClock();
+      final container = createContainer(quizzes: <String, StudyQuiz>{quiz.id: quiz}, clock: clock);
+      final recorded = captureEvents(container.read(answerRecordedEventsProvider));
+      final notifier = container.read(studySessionProvider.notifier);
+
+      await notifier.start(quiz.id, StudyMode.quiz, sessionId: "shared-session-1");
+      notifier.selectAnswer("q1-a1");
+      clock.advance(const Duration(seconds: 4));
+
+      notifier.switchMode(StudyMode.flashcards);
+      final asFlashcards = container.read(studySessionProvider)!;
+      expect(asFlashcards.sessionId, "shared-session-1");
+      expect(asFlashcards.mode, StudyMode.flashcards);
+      expect(asFlashcards.currentQuestion?.id, "q1");
+      expect(asFlashcards.selectedAnswerIds, isEmpty);
+      expect(notifier.currentQuestionElapsed, const Duration(seconds: 4));
+
+      clock.advance(const Duration(seconds: 3));
+      notifier.markKnown();
+
+      notifier.switchMode(StudyMode.quiz);
+      final backToQuiz = container.read(studySessionProvider)!;
+      expect(backToQuiz.sessionId, "shared-session-1");
+      expect(backToQuiz.mode, StudyMode.quiz);
+      expect(backToQuiz.currentQuestion?.id, "q2");
+      expect(backToQuiz.progress.masteredCount, 1);
+
+      clock.advance(const Duration(seconds: 5));
+      notifier.selectAnswer("q2-a0");
+      notifier.check();
+
+      // Switching to flashcards after check() advances cleanly past the checked question.
+      notifier.switchMode(StudyMode.flashcards);
+      final afterCheckedSwitch = container.read(studySessionProvider)!;
+      expect(afterCheckedSwitch.mode, StudyMode.flashcards);
+      expect(afterCheckedSwitch.currentQuestion?.id, "q3");
+      expect(afterCheckedSwitch.lastCheckResult, isNull);
+
+      clock.advance(const Duration(seconds: 2));
+      notifier.markKnown();
+      await pumpEventQueue();
+
+      final finished = container.read(studySessionProvider)!;
+      expect(finished.isFinished, isTrue);
+      expect(finished.totalStudyTime, const Duration(seconds: 14));
+      expect(recorded.map((event) => event.sessionId).toSet(), <String>{"shared-session-1"});
+      expect(recorded.map((event) => event.mode).toList(), <StudyMode>[
+        StudyMode.flashcards,
+        StudyMode.quiz,
+        StudyMode.flashcards,
+      ]);
     });
   });
 

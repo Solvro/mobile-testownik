@@ -26,11 +26,37 @@ StudyQuestion buildMultiChoiceQuestion(String id) {
   return StudyQuestion(
     id: id,
     text: "Multi question $id",
+    type: StudyQuestionType.multipleChoice,
     answers: <StudyAnswer>[
       StudyAnswer(id: "$id-a0", text: "Correct 1", isCorrect: true),
       StudyAnswer(id: "$id-a1", text: "Wrong 1", isCorrect: false),
       StudyAnswer(id: "$id-a2", text: "Correct 2", isCorrect: true),
       StudyAnswer(id: "$id-a3", text: "Wrong 2", isCorrect: false),
+    ],
+  );
+}
+
+StudyQuestion buildZeroCorrectMultiChoiceQuestion(String id) {
+  return StudyQuestion(
+    id: id,
+    text: "None correct multi question $id",
+    type: StudyQuestionType.multipleChoice,
+    answers: <StudyAnswer>[
+      StudyAnswer(id: "$id-a0", text: "Wrong 1", isCorrect: false),
+      StudyAnswer(id: "$id-a1", text: "Wrong 2", isCorrect: false),
+      StudyAnswer(id: "$id-a2", text: "Wrong 3", isCorrect: false),
+    ],
+  );
+}
+
+StudyQuestion buildTrueFalseQuestion(String id, {bool isTrueCorrect = true}) {
+  return StudyQuestion(
+    id: id,
+    text: "True/false question $id",
+    type: StudyQuestionType.trueFalse,
+    answers: <StudyAnswer>[
+      StudyAnswer(id: "$id-true", text: "Prawda", isCorrect: isTrueCorrect),
+      StudyAnswer(id: "$id-false", text: "Fałsz", isCorrect: !isTrueCorrect),
     ],
   );
 }

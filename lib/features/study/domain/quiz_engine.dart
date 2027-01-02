@@ -253,8 +253,14 @@ final class QuizEngine {
   AnswerCheckResult check(String questionId, Iterable<String> selectedAnswers) {
     final question = _requireQuestion(questionId);
     final selectedIds = _uniqueIds(selectedAnswers);
+    final validAnswerIds = <String>{for (final answer in question.answers) answer.id};
+    for (final answerId in selectedIds) {
+      if (!validAnswerIds.contains(answerId)) {
+        throw ArgumentError.value(answerId, "selectedAnswers", "Answer does not belong to question $questionId.");
+      }
+    }
     final correctIds = _correctAnswerIds(question);
-    final isCorrect = _matchesCorrectAnswers(selectedIds, correctIds);
+    final isCorrect = _matchesCorrectAnswers(question, selectedIds, correctIds);
     return _recordAnswer(question, selectedAnswerIds: selectedIds, correctAnswerIds: correctIds, isCorrect: isCorrect);
   }
 
@@ -402,8 +408,13 @@ final class QuizEngine {
 
   int _computeNextRemaining(String questionId, {required int attempts, required bool isCorrect}) {
     final currentRemaining = _remainingByQuestion[questionId] ?? 0;
-    final int updated;
+    final maxRepetitions = settings.maxQuestionRepetitions;
+    if (maxRepetitions != null && attempts >= maxRepetitions) {
+      _masteredQuestionIds.add(questionId);
+      return 0;
+    }
 
+    final int updated;
     if (isCorrect) {
       updated = max(0, currentRemaining - 1);
       if (updated == 0) {
@@ -416,10 +427,6 @@ final class QuizEngine {
           : max(0, currentRemaining - 1);
     }
 
-    final maxRepetitions = settings.maxQuestionRepetitions;
-    if (maxRepetitions != null && attempts >= maxRepetitions) {
-      return 0;
-    }
     return updated;
   }
 
@@ -443,10 +450,14 @@ final class QuizEngine {
 
   List<String> _buildAnswerOrder(StudyQuestion question) {
     final ids = <String>[for (final answer in question.answers) answer.id];
-    if (settings.randomOrder) {
+    if (settings.randomOrder && _shufflesAnswers(question)) {
       ids.shuffle(_random);
     }
     return ids;
+  }
+
+  static bool _shufflesAnswers(StudyQuestion question) {
+    return question.type == StudyQuestionType.singleChoice || question.type == StudyQuestionType.multipleChoice;
   }
 
   List<String>? _validAnswerOrder(String questionId, List<String> candidate) {
@@ -496,8 +507,11 @@ final class QuizEngine {
     ];
   }
 
-  static bool _matchesCorrectAnswers(List<String> selectedIds, List<String> correctIds) {
-    if (correctIds.isEmpty || selectedIds.length != correctIds.length) {
+  static bool _matchesCorrectAnswers(StudyQuestion question, List<String> selectedIds, List<String> correctIds) {
+    if (correctIds.isEmpty && !question.isMultipleChoice) {
+      return false;
+    }
+    if (selectedIds.length != correctIds.length) {
       return false;
     }
     final correctSet = correctIds.toSet();
